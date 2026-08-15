@@ -1,112 +1,116 @@
 <div align="center">
 
-<img src="screenshots/01-splash-dil-secimi.png" width="700" alt="Açılış ekranı ve dil seçimi">
+<img src="screenshots/01-splash-dil-secimi.png" width="700" alt="Splash screen and language selection">
 
-# Discord Mesaj Temizleyici
+# Discord Message Cleaner
 
-**Seçtiğin sohbette sadece kendi attığın mesajları siler.**
+**Deletes only your own messages in a conversation you choose.**
 
-Türkçe · English · Español · Deutsch
+English · Türkçe · Español · Deutsch
 
-[![Son sürüm](https://img.shields.io/github/v/release/tugayozayasan/discord-message-cleaner?label=son%20s%C3%BCr%C3%BCm&color=E30A17)](../../releases/latest)
-[![İndirme](https://img.shields.io/github/downloads/tugayozayasan/discord-message-cleaner/total?label=indirme&color=3BA55D)](../../releases)
+**English** · [Türkçe](README.tr.md)
+
+[![Latest release](https://img.shields.io/github/v/release/tugayozayasan/discord-message-cleaner?label=latest%20release&color=E30A17)](../../releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/tugayozayasan/discord-message-cleaner/total?label=downloads&color=3BA55D)](../../releases)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Bağımlılık](https://img.shields.io/badge/bağımlılık-yok-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D4)
-[![Lisans](https://img.shields.io/badge/lisans-MIT-yellow)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-### ⬇️ [**Son sürümü indir**](../../releases/latest)
+### ⬇️ [**Download the latest release**](../../releases/latest)
 
 </div>
 
 ---
 
 > [!CAUTION]
-> ## TÜM SORUMLULUKLAR SİZE AİTTİR, DİSCORD SİZİ BANLAYABİLİR.
+> ## ALL RESPONSIBILITY IS YOURS. DISCORD MAY BAN YOU.
 >
-> Discord'un Hizmet Şartları, kullanıcı hesaplarının API üzerinden otomatize
-> edilmesini (self-bot) **açıkça yasaklar.** Kendi mesajlarınızı siliyor olsanız
-> bile hesabınız uyarılabilir, kısıtlanabilir veya kalıcı olarak kapatılabilir.
+> Discord's Terms of Service **explicitly prohibit** automating user accounts
+> through the API (self-bots). Even though this only deletes messages you sent
+> yourself, your account may be warned, restricted or permanently disabled.
 >
-> Silme işlemi **geri alınamaz.** Kullanımdan doğabilecek her türlü veri kaybı,
-> hesap kaybı, maddi/manevi zarar ve hukuki yükümlülük tamamen kullanıcıya
-> aittir. Yazılım "olduğu gibi" sunulur, hiçbir garanti verilmez.
+> Deletion **cannot be undone.** Any data loss, account loss, financial or
+> non-financial damage, and all legal liability arising from use of this software
+> are entirely yours. The software is provided "as is", without warranty of any
+> kind.
 >
-> Program ilk açılışta bu metnin tamamını gösterir ve **sonuna kadar okumadan
-> onaylatmaz.**
+> On first launch the app shows this disclaimer in full and **will not let you
+> accept it without scrolling to the end.**
 
-## Neden?
+## Why?
 
-Discord'da bir sohbetteki eski mesajlarını toplu silmenin bir yolu yok — tek tek,
-elle silmen gerekiyor. Yüzlerce mesaj varsa bu saatler sürer. Bu program o işi
-senin yerine, kontrollü ve yavaş bir şekilde yapar.
+Discord gives you no way to bulk-delete your old messages in a conversation — you
+have to remove them one by one, by hand. With hundreds of messages that takes
+hours. This program does that job for you, slowly and under your control.
 
-## Öne çıkanlar
+## Highlights
 
 | | |
 |---|---|
-| 🛡️ **Deneme modu varsayılan açık** | İlk çalıştırmada hiçbir şey silinmez, sadece ne silineceği listelenir |
-| 👤 **Sadece senin mesajların** | Karşı tarafın mesajlarına dokunmaz, silinemez sistem mesajlarını atlar |
-| 🐢 **Önerilen 2.4 sn bekleme** | Altına düşmek bot olarak algılanma riskini artırır — uygulama bunu (i) ile uyarır |
-| ♻️ **Otomatik yeniden deneme** | HTTP 429 (hız sınırı) alınca bekleyip kaldığı yerden devam eder |
-| 🌍 **4 dil** | Açılışta seçilir, uygulama içinden anında değiştirilebilir |
-| 🔒 **Diske hiçbir şey yazmaz** | Token yalnızca bellekte tutulur, program kapanınca gider |
-| 🏠 **Sunucu kanalları** | Sunucu ve kanal listesi otomatik çekilir, ID aramaya gerek yok |
-| 📅 **Tarih aralığı** | "Şu tarihten öncekiler" gibi seçim; ayrı pencerede, ekranı doldurmadan |
-| 📊 **İlerleme göstergesi** | Hedef belliyse yüzde, değilse akan çubuk |
-| 🧪 **Test Et** | Tek tuşla bağlantı, izin ve kanal kontrolü — hiçbir şey silinmeden |
-| 🎯 **Filtreler** | Maksimum silme sayısı ve metin filtresi |
-| ⏹️ **Her an durdurulabilir** | Durdur butonu işlemi temiz keser |
+| 🛡️ **Dry run on by default** | Nothing is deleted on the first run; you only see what *would* be |
+| 👤 **Only your own messages** | Never touches the other person's messages; skips undeletable system messages |
+| 🐢 **2.4 s recommended delay** | Going lower raises the risk of being flagged as a bot — the app warns you via the (i) icon |
+| ♻️ **Automatic retry** | On HTTP 429 (rate limit) it waits and resumes where it left off |
+| 🌍 **4 languages** | Chosen at startup, switchable inside the app instantly |
+| 🔒 **Nothing written to disk** | The token lives in memory only and is gone when you close the app |
+| 🏠 **Server channels** | Your servers and their text channels are listed automatically — no hunting for channel IDs |
+| 📅 **Date range** | Pick "everything before this date" in a separate window, without cluttering the screen |
+| 📊 **Progress indicator** | A percentage when the target is known, a flowing bar when it isn't |
+| 🧪 **Run test** | One click checks your connection, permissions and channel — deleting nothing |
+| 🎯 **Filters** | Maximum deletion count and a text filter |
+| ⏹️ **Stop any time** | The Stop button cuts the run cleanly |
 
-## Nasıl görünüyor?
+## What it looks like
 
 <div align="center">
 
-### 1 · Açılış — dil seçimi
+### 1 · Startup — language selection
 <img src="screenshots/01-splash-dil-secimi.png" width="680">
 
-### 2 · Sorumluluk reddi
-Metnin sonuna kadar okunmadan onay kutusu ve **Onaylıyorum** butonu açılmaz.
+### 2 · Disclaimer
+The checkbox and the **I accept** button stay locked until you scroll to the end
+of the text.
 
 <img src="screenshots/02-sorumluluk-reddi.png" width="620">
 
-### 3 · Kısa kullanım rehberi
+### 3 · Short usage guide
 <img src="screenshots/03-nasil-kullanilir.png" width="620">
 
-### 4 · Ana pencere
-<img src="screenshots/04-uygulama-tr.png" width="680">
-
-### 5 · English
+### 4 · Main window
 <img src="screenshots/05-uygulama-en.png" width="680">
+
+### 5 · Turkish
+<img src="screenshots/04-uygulama-tr.png" width="680">
 
 <table>
 <tr>
-<td width="52%" valign="top"><b>Token rehberi</b><br><br><img src="screenshots/06-token-rehberi.png"></td>
-<td width="48%" valign="top"><b>Bağış</b><br><br><img src="screenshots/07-bagis.png"></td>
+<td width="52%" valign="top"><b>Token guide</b><br><br><img src="screenshots/06-token-rehberi.png"></td>
+<td width="48%" valign="top"><b>Donate</b><br><br><img src="screenshots/07-bagis.png"></td>
 </tr>
 <tr>
-<td valign="top"><b>Tarih aralığı</b><br><br><img src="screenshots/08-tarih-araligi.png"></td>
-<td valign="top"><b>Sistem testi</b><br><br><img src="screenshots/09-sistem-testi.png"></td>
+<td valign="top"><b>Date range</b><br><br><img src="screenshots/08-tarih-araligi.png"></td>
+<td valign="top"><b>System test</b><br><br><img src="screenshots/09-sistem-testi.png"></td>
 </tr>
 </table>
 
 </div>
 
-## Kurulum
+## Install
 
-### Hazır sürüm — önerilen
+### Prebuilt release — recommended
 
-1. [**Releases**](../../releases/latest) sayfasına git.
-2. `DiscordMesajTemizleyici-vX.Y.Z-windows.zip` dosyasını indir.
-3. Zip'ten çıkar, `DiscordMesajTemizleyici.exe` dosyasına çift tıkla.
+1. Go to the [**Releases**](../../releases/latest) page.
+2. Download `DiscordMesajTemizleyici-vX.Y.Z-windows.zip`.
+3. Extract it and double-click `DiscordMesajTemizleyici.exe`.
 
-Kurulum gerekmez, Python gerekmez, tek dosyadır.
+No installation, no Python, a single file.
 
-> **Windows SmartScreen uyarısı verirse:** dosya kod imzalama sertifikasıyla
-> imzalanmadığı için normaldir. **Daha fazla bilgi → Yine de çalıştır**.
-> Güvenmiyorsan kaynaktan kendin derleyebilirsin (aşağıda).
+> **If Windows SmartScreen warns you:** that is expected, because the file is not
+> signed with a code-signing certificate. **More info → Run anyway**. If you would
+> rather not trust it, build it yourself from source (below).
 
-### Kaynaktan çalıştırma
+### Run from source
 
 ```bash
 git clone https://github.com/tugayozayasan/discord-message-cleaner.git
@@ -114,169 +118,109 @@ cd discord-message-cleaner
 python cleaner.py
 ```
 
-Python 3.10+ yeterli. **Hiçbir harici bağımlılık yok** — sadece standart
-kütüphane (`tkinter`, `urllib`).
+Python 3.10+ is enough. **No external dependencies** — standard library only
+(`tkinter`, `urllib`).
 
-### Kendi exe'ni derleme
+### Build your own executable
 
 ```bash
 pip install pyinstaller
 python -m PyInstaller --onefile --windowed --name DiscordMesajTemizleyici --icon "assets/appicon.ico" --add-data "assets;assets" cleaner.py
 ```
 
-## Kullanım
+## Usage
 
-1. **Token'ı al.** Uygulamadaki **? Token nasıl alınır?** butonu adım adım anlatır.
-2. **Bağlan.** Sağ üstteki rozet yeşile döner, özel sohbetlerin listelenir.
-   Liste eskiyse yanındaki **↻** ile yenile.
-3. **Sohbeti seç.** Sohbet kartındaki **Özel sohbet / Sunucu** anahtarıyla kaynağı
-   değiştir. Sunucu seçersen sunucularının ve o sunucunun yazı kanallarının
-   listesi otomatik gelir — kanal ID'si aramana gerek yok.
-4. **İstersen tarih aralığı ver.** Ayarlar kartındaki **Tarih aralığı seç**
-   butonu küçük bir pencere açar; iki tarihi seçersin, boş bıraktığın taraf
-   sınırsız sayılır.
-5. **Test Et'e bas.** Hiçbir şey silmeden token, izinler, seçili kanal ve bekleme
-   süren kontrol edilir.
-6. **Önce deneme modunda çalıştır.** Hiçbir şey silinmez; kayıt penceresinde
-   nelerin silineceğini görürsün.
-7. Liste doğruysa deneme modunu kapat, **Başlat** → onayla.
+1. **Get your token.** The **? How to get a token** button in the app explains it
+   step by step.
+2. **Connect.** The badge in the top right turns green and your direct messages
+   are listed. Use **↻** next to the list to refresh it.
+3. **Pick a conversation.** Use the **Direct message / Server** switch on the
+   Conversation card. Choosing Server lists your servers and their text channels
+   automatically — you do not need to look up a channel ID.
+4. **Optionally set a date range.** The **Choose date range** button on the
+   Settings card opens a small window; pick two dates, a side left empty means no
+   limit.
+5. **Press Run test.** Your token, permissions, the selected channel and your
+   delay setting are checked without deleting anything.
+6. **Do a dry run first.** Nothing is deleted; the log shows exactly what would be.
+7. If the list looks right, turn dry run off, press **Start** and confirm.
 
-### Ayarlar
+### Settings
 
-| Ayar | Anlamı |
+| Setting | What it means |
 |---|---|
-| **Bekleme (sn)** | Silmeler arası duraklama. **Önerilen `2.4`.** Bu değerin altına düşmek Discord tarafından bot olarak algılanma ve ban riskini belirgin şekilde artırır. |
-| **Maksimum silme** | `0` = sınırsız. İlk denemede `10`–`20` öneririm. |
-| **Metin filtresi** | Boş = tüm mesajlar. Doluysa sadece o metni içeren mesajlar silinir. |
+| **Delay (sec)** | Pause between deletions. **Recommended: `2.4`.** Going below this noticeably increases the risk of Discord flagging you as a bot and banning your account. |
+| **Max deletions** | `0` = unlimited. Try `10`–`20` on your first run. |
+| **Text filter** | Empty = all messages. Otherwise only messages containing that text are deleted. |
 
-## Güvenlik ve gizlilik
+## Security and privacy
 
-- Token **diske yazılmaz**, yalnızca bellekte tutulur ve program kapanınca gider.
-- Program yalnızca Discord'un kendi API'sine bağlanır; başka hiçbir yere veri göndermez.
-- Token'ın hesabının tam anahtarıdır: kimseyle paylaşma, ekran görüntüsünü atma.
-- **Konsola (Console) kimsenin verdiği kodu yapıştırma.** Discord'un oradaki
-  uyarısı tam olarak bunun içindir.
-- Kod tamamen açık — ne yaptığını kendin okuyabilirsin. Beş dosya, harici
-  bağımlılık yok.
-- Exe kod imzalama sertifikasıyla **imzalı değildir**; SmartScreen uyarısı bu
-  yüzdendir. Güvenmiyorsan kaynaktan kendin derle.
+- The token is **never written to disk**; it lives in memory only and is gone
+  when you close the app.
+- The program connects to Discord's own API and nowhere else. No data is sent
+  anywhere.
+- Your token is full access to your account: never share it, never post a
+  screenshot of it.
+- **Never paste code someone gives you into the browser Console.** That is
+  exactly what Discord's warning there is about.
+- The code is fully open — you can read what it does yourself. Five files, no
+  external dependencies.
+- The executable is **not code-signed**, which is why SmartScreen warns about it.
+  If you would rather not trust it, build it from source.
 
-## Nasıl çalışıyor?
-
-```
-GET    /users/@me                        → kendi kullanıcı ID'n
-GET    /users/@me/channels               → özel sohbet listesi
-GET    /channels/{id}/messages?limit=100 → sayfa sayfa geriye doğru tara
-DELETE /channels/{id}/messages/{msg}     → yalnızca author.id == senin ID
-```
-
-Silme işlemi ayrı bir iş parçacığında çalışır, arayüz donmaz. İlerleme bir kuyruk
-üzerinden arayüze aktarılır. HTTP 429 alınırsa `retry_after` kadar beklenip
-tekrar denenir.
-
-## Dosya düzeni
+## How it works
 
 ```
-cleaner.py     ana uygulama, Discord API, tarih/test/bağış/token pencereleri
-onay.py        sorumluluk reddi + kullanım rehberi ekranı
-splash.py      açılış ekranı (dil seçimi → yükleme)
-tema.py        koyu tema, butonlar, anahtarlar, kartlar, tarih seçici, ipucu balonu
-i18n.py        dört dilin tüm metinleri
-assets/        bayrak, Atatürk silüeti, imza ve uygulama ikonu (exe'ye gömülür)
-screenshots/   README görselleri
+GET    /users/@me                        → your own user ID
+GET    /users/@me/channels               → list of direct messages
+GET    /channels/{id}/messages?limit=100 → page backwards through history
+DELETE /channels/{id}/messages/{msg}     → only where author.id == your ID
 ```
 
-## Sık sorulanlar
+Deletion runs on a separate thread so the interface never freezes. Progress is
+passed to the UI through a queue. On HTTP 429 the program waits `retry_after`
+seconds and tries again.
 
-**Başkasının mesajlarını silebilir miyim?**
-Hayır. Program yalnızca `author.id` senin hesabına ait olan mesajları siler.
+## Project layout
 
-**Sunucu kanalında çalışır mı?**
-Evet. Sohbet kartından **Sunucu**'ya geç; sunucuların ve kanalların listelenir.
-O kanalda mesaj geçmişini görebiliyor olman yeterli.
+```
+cleaner.py     main app, Discord API, date/test/donate/token windows
+onay.py        disclaimer + usage guide screen
+splash.py      startup screen (language selection → loading)
+tema.py        dark theme, buttons, switches, cards, date picker, tooltip
+i18n.py        all strings for four languages
+assets/        flag, Atatürk silhouette, signature and app icon (bundled into the exe)
+screenshots/   README images
+```
 
-**Neden her açılışta token istiyor?**
-Diske hiçbir şey yazılmadığı için. Bu bilinçli bir tercih.
+## FAQ
 
-**Silinen mesajlar geri gelir mi?**
-Hayır. İşlem geri alınamaz — bu yüzden deneme modu varsayılan olarak açık.
+**Can I delete someone else's messages?**
+No. The program only deletes messages whose `author.id` matches your account.
 
-**Bekleme süresini 0.3'e düşürsem ne olur?**
-Çok daha hızlı olur ama Discord'un bot tespitine takılma ihtimalin ciddi şekilde
-artar. Önerilen değer 2.4 saniyedir.
+**Does it work in server channels?**
+Yes. Switch to **Server** on the Conversation card and your servers and channels
+are listed. You just need to be able to read that channel's history.
 
-## Destek
+**Why does it ask for the token every time?**
+Because nothing is written to disk. That is a deliberate choice.
 
-Faydalı bulduysan destek olabilirsin — uygulamadaki **♥ Bağış Yap** butonu iki
-seçenek sunar:
+**Can deleted messages be recovered?**
+No. The operation cannot be undone — which is why dry run is on by default.
 
-- **Nakit / Cash** → [ByNoGame](https://donate.bynogame.com/klevian)
+**What happens if I lower the delay to 0.3?**
+It gets much faster, but your chance of tripping Discord's bot detection rises
+sharply. The recommended value is 2.4 seconds.
+
+## Support
+
+If you find this useful you can support the project — the **♥ Donate** button in
+the app offers two options:
+
+- **Cash** → [ByNoGame](https://donate.bynogame.com/klevian)
 - **Coin / USDT** → `0x413c2983959c53caa9ed07cae1e28f8da995257c` (BEP20 / BSC)
 
----
+## License
 
-<details>
-<summary><b>🇬🇧 English</b></summary>
-
-<br>
-
-## Discord Message Cleaner
-
-Deletes **only your own messages** in a conversation you choose.
-Available in Turkish, English, Spanish and German.
-
-> ### ⚠️ ALL RESPONSIBILITY IS YOURS. DISCORD MAY BAN YOU.
->
-> Discord's Terms of Service explicitly prohibit automating user accounts
-> (self-bots). Even though this only deletes your own messages, your account may
-> be warned, restricted or permanently disabled. Deletion **cannot be undone**.
-> Any data loss, account loss, damage or legal liability arising from use is
-> entirely yours. The software is provided "as is", without warranty of any kind.
->
-> On first launch the app shows this disclaimer in full and **will not let you
-> accept it without scrolling to the end.**
-
-### Highlights
-
-- **Dry run is on by default** — nothing is deleted, you only see what *would* be
-- Only your own messages; system messages are skipped
-- **Recommended delay is 2.4 s** — going lower raises the risk of being flagged
-  as a bot; the app warns you about this via the (i) icon
-- Automatic wait-and-retry on HTTP 429
-- Four languages, switchable at runtime
-- **Nothing is written to disk** — the token lives in memory only
-- Max-deletions cap and text filter
-- Stop button cuts the run cleanly at any time
-
-### Install
-
-Download the latest zip from [**Releases**](../../releases/latest), extract it and
-run `DiscordMesajTemizleyici.exe`. No installation, no Python needed.
-
-Or run from source (Python 3.10+, **no external dependencies**):
-
-```bash
-python cleaner.py
-```
-
-### Usage
-
-1. Get your token — the **? How to get a token** button explains it step by step.
-2. **Connect**, then pick a conversation (or paste a channel ID). Use **↻** to
-   refresh the list.
-3. Run once with **dry run** enabled and review the log.
-4. Turn dry run off, press **Start**, confirm.
-
-### Privacy
-
-The token is never written to disk and is gone when you close the app. The
-program talks to Discord's API only. Never paste code someone gives you into the
-browser Console.
-
-</details>
-
-
-## Lisans
-
-[MIT](LICENSE) — kullanabilir, değiştirebilir, dağıtabilirsin. Yazılım "olduğu
-gibi" sunulur, hiçbir garanti verilmez.
+[MIT](LICENSE) — use it, modify it, distribute it. The software is provided "as
+is", without warranty of any kind.
