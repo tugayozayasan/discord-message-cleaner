@@ -1,0 +1,323 @@
+"""Koyu tema paleti ve tkinter icin modern widget'lar."""
+
+import os
+import sys
+import tkinter as tk
+
+
+def kaynak_yolu(ad):
+    """Varligi hem .py hem de paketlenmis .exe icin bulur."""
+    adaylar = []
+    if hasattr(sys, "_MEIPASS"):  # onefile exe'nin gecici klasoru
+        adaylar += [os.path.join(sys._MEIPASS, "assets", ad),
+                    os.path.join(sys._MEIPASS, ad)]
+    kok = (os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
+           else os.path.dirname(os.path.abspath(__file__)))
+    adaylar += [os.path.join(kok, "assets", ad), os.path.join(kok, ad)]
+    for yol in adaylar:
+        if os.path.exists(yol):
+            return yol
+    return None
+
+
+def gorev_cubugu_kimligi(kimlik="Klevian.DiscordMesajTemizleyici"):
+    """Windows gorev cubugunda kendi ikonumuzun cikmasini saglar.
+
+    Bu yapilmazsa Windows uygulamayi Python'un altinda gruplar ve gorev
+    cubugunda varsayilan Python/Tk ikonu gorunur.
+    """
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(kimlik)
+    except Exception:
+        pass  # Windows disi ya da desteklenmiyorsa onemli degil
+
+
+def pencere_ikonu(pencere):
+    """Pencereye uygulama ikonunu uygular (basarisiz olursa sessizce gecer)."""
+    ico = kaynak_yolu("appicon.ico")
+    if ico:
+        try:
+            pencere.iconbitmap(ico)
+            return
+        except tk.TclError:
+            pass
+    png = kaynak_yolu("appicon.png")
+    if png:
+        try:
+            gorsel = tk.PhotoImage(file=png)
+            pencere.iconphoto(True, gorsel)
+            pencere._ikon_ref = gorsel  # cop toplayiciya yem olmasin
+        except tk.TclError:
+            pass
+
+R = {
+    "zemin":        "#0E1013",
+    "kart":         "#171A20",
+    "kart_ic":      "#1E222A",
+    "kart_hover":   "#242935",
+    "cizgi":        "#282D38",
+    "metin":        "#EAECEF",
+    "solgun":       "#8B93A1",
+    "vurgu":        "#E30A17",
+    "vurgu_hover":  "#FF2231",
+    "vurgu_sonuk":  "#7A1017",
+    "olumlu":       "#3BA55D",
+    "uyari":        "#F0A020",
+    "hata":         "#ED4245",
+    "beyaz":        "#FFFFFF",
+}
+
+YAZI = "Segoe UI"
+YAZI_TEK = "Consolas"
+
+
+def yuvarlak_dikdortgen(tuval, x1, y1, x2, y2, r, **kw):
+    """Canvas uzerine yuvarlak koseli dikdortgen cizer."""
+    r = min(r, abs(x2 - x1) / 2, abs(y2 - y1) / 2)
+    noktalar = [
+        x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r,
+        x2, y2 - r, x2, y2, x2 - r, y2, x1 + r, y2,
+        x1, y2, x1, y2 - r, x1, y1 + r, x1, y1,
+    ]
+    return tuval.create_polygon(noktalar, smooth=True, **kw)
+
+
+class Buton(tk.Canvas):
+    """Yuvarlak koseli, hover'a tepki veren duz buton."""
+
+    def __init__(self, ana, metin, komut=None, genislik=120, yukseklik=38,
+                 dolgu=None, dolgu_hover=None, yazi_rengi=None,
+                 kenar=None, kalin=True, zemin=None, yaricap=10, punto=10):
+        zemin = zemin or R["kart"]
+        super().__init__(ana, width=genislik, height=yukseklik, bg=zemin,
+                         highlightthickness=0, bd=0)
+        self.komut = komut
+        self.dolgu = dolgu or R["vurgu"]
+        self.dolgu_hover = dolgu_hover or R["vurgu_hover"]
+        self.yazi_rengi = yazi_rengi or R["beyaz"]
+        self.kenar = kenar
+        self.aktif = True
+        self._g, self._y, self._yaricap = genislik, yukseklik, yaricap
+
+        self._sekil = yuvarlak_dikdortgen(
+            self, 1, 1, genislik - 1, yukseklik - 1, yaricap,
+            fill=self.dolgu, outline=self.kenar or self.dolgu,
+            width=1 if self.kenar else 0)
+        self._yazi = self.create_text(
+            genislik / 2, yukseklik / 2, text=metin, fill=self.yazi_rengi,
+            font=(YAZI, punto, "bold" if kalin else "normal"))
+
+        self.bind("<Enter>", self._gir)
+        self.bind("<Leave>", self._cik)
+        self.bind("<Button-1>", self._tikla)
+        self.configure(cursor="hand2")
+
+    def _gir(self, _=None):
+        if self.aktif:
+            self.itemconfig(self._sekil, fill=self.dolgu_hover)
+
+    def _cik(self, _=None):
+        if self.aktif:
+            self.itemconfig(self._sekil, fill=self.dolgu)
+
+    def _tikla(self, _=None):
+        if self.aktif and self.komut:
+            self.komut()
+
+    def metni_ayarla(self, metin):
+        self.itemconfig(self._yazi, text=metin)
+
+    def durum(self, aktif):
+        self.aktif = aktif
+        self.itemconfig(self._sekil,
+                        fill=self.dolgu if aktif else R["kart_ic"])
+        self.itemconfig(self._yazi,
+                        fill=self.yazi_rengi if aktif else R["solgun"])
+        self.configure(cursor="hand2" if aktif else "arrow")
+
+
+class Anahtar(tk.Canvas):
+    """Modern ac/kapa dugmesi (checkbox yerine)."""
+
+    G, Y = 48, 26
+
+    def __init__(self, ana, deger=False, komut=None, zemin=None):
+        zemin = zemin or R["kart"]
+        super().__init__(ana, width=self.G, height=self.Y, bg=zemin,
+                         highlightthickness=0, bd=0, cursor="hand2")
+        self.deger = bool(deger)
+        self.komut = komut
+        self._ray = yuvarlak_dikdortgen(self, 1, 3, self.G - 1, self.Y - 3,
+                                        (self.Y - 6) / 2, fill="", outline="")
+        self._topuz = self.create_oval(0, 0, 0, 0, fill=R["beyaz"], outline="")
+        self._ciz()
+        self.bind("<Button-1>", self.degistir)
+
+    def _ciz(self):
+        self.itemconfig(self._ray,
+                        fill=R["vurgu"] if self.deger else R["cizgi"])
+        rr = (self.Y - 10) / 2
+        cx = (self.G - 12) if self.deger else 12
+        self.coords(self._topuz, cx - rr, self.Y / 2 - rr, cx + rr, self.Y / 2 + rr)
+
+    def degistir(self, _=None):
+        self.deger = not self.deger
+        self._ciz()
+        if self.komut:
+            self.komut(self.deger)
+
+    def get(self):
+        return self.deger
+
+    def set(self, deger):
+        self.deger = bool(deger)
+        self._ciz()
+
+
+class Giris(tk.Frame):
+    """Odaklaninca kenari vurgulanan, ipucu metni destekleyen giris kutusu."""
+
+    def __init__(self, ana, ipucu="", gizli=False, genislik=30, zemin=None):
+        zemin = zemin or R["kart"]
+        super().__init__(ana, bg=R["cizgi"], padx=1, pady=1)
+        self._ipucu = ipucu
+        self._ipucu_aktif = False
+
+        self.giris = tk.Entry(
+            self, bd=0, relief="flat", bg=R["kart_ic"], fg=R["metin"],
+            insertbackground=R["vurgu"], font=(YAZI, 10), width=genislik,
+            show="*" if gizli else "", disabledbackground=R["kart_ic"])
+        self.giris.pack(fill="both", expand=True, ipady=7, ipadx=8)
+
+        self.giris.bind("<FocusIn>", self._odak_geldi)
+        self.giris.bind("<FocusOut>", self._odak_gitti)
+        self._ipucu_goster()
+
+    # --- ipucu metni ---
+    def _ipucu_goster(self):
+        if not self._ipucu or self.giris.get():
+            return
+        self._ipucu_aktif = True
+        self._gercek_show = self.giris.cget("show")
+        self.giris.configure(show="", fg=R["solgun"])
+        self.giris.insert(0, self._ipucu)
+
+    def _ipucu_gizle(self):
+        if self._ipucu_aktif:
+            self._ipucu_aktif = False
+            self.giris.delete(0, "end")
+            self.giris.configure(show=self._gercek_show, fg=R["metin"])
+
+    def _odak_geldi(self, _=None):
+        self.configure(bg=R["vurgu"])
+        self._ipucu_gizle()
+
+    def _odak_gitti(self, _=None):
+        self.configure(bg=R["cizgi"])
+        self._ipucu_goster()
+
+    # --- deger ---
+    def get(self):
+        return "" if self._ipucu_aktif else self.giris.get()
+
+    def set(self, deger):
+        self._ipucu_aktif = False
+        self.giris.configure(fg=R["metin"])
+        self.giris.delete(0, "end")
+        self.giris.insert(0, deger)
+
+    def ipucunu_degistir(self, yeni):
+        """Kutu bossa (ya da eski ipucunu gosteriyorsa) yeni ipucunu yazar."""
+        bostu = self._ipucu_aktif or not self.giris.get()
+        if self._ipucu_aktif:
+            self.giris.delete(0, "end")
+        self._ipucu = yeni
+        self._ipucu_aktif = False
+        if bostu:
+            self._ipucu_goster()
+
+    def gizli_mi(self):
+        """Ipucu gosterilirken bile gercek maskeleme durumunu verir."""
+        if self._ipucu_aktif:
+            return getattr(self, "_gercek_show", "") == "*"
+        return self.giris.cget("show") == "*"
+
+    def gizliligi_ayarla(self, gizli):
+        yeni = "*" if gizli else ""
+        self._gercek_show = yeni
+        if not self._ipucu_aktif:
+            self.giris.configure(show=yeni)
+
+
+class Kart(tk.Frame):
+    """Baslikli, kenarlikli icerik kutusu."""
+
+    def __init__(self, ana, baslik="", rozet=None):
+        super().__init__(ana, bg=R["kart"], highlightbackground=R["cizgi"],
+                         highlightthickness=1, bd=0)
+        ust = tk.Frame(self, bg=R["kart"])
+        ust.pack(fill="x", padx=16, pady=(12, 0))
+
+        tk.Frame(ust, bg=R["vurgu"], width=3, height=14).pack(side="left", pady=2)
+        self.baslik = tk.Label(ust, text=baslik, bg=R["kart"], fg=R["metin"],
+                               font=(YAZI, 11, "bold"))
+        self.baslik.pack(side="left", padx=(8, 0))
+
+        if rozet is not None:
+            self.rozet = tk.Label(ust, text=rozet, bg=R["kart"], fg=R["solgun"],
+                                  font=(YAZI, 9))
+            self.rozet.pack(side="right")
+
+        self.govde = tk.Frame(self, bg=R["kart"])
+        self.govde.pack(fill="both", expand=True, padx=16, pady=(8, 12))
+
+    def basligi_ayarla(self, metin):
+        self.baslik.configure(text=metin)
+
+
+class Istatistik(tk.Frame):
+    """Buyuk sayi + kucuk etiket gosteren kutucuk."""
+
+    def __init__(self, ana, etiket, renk=None):
+        super().__init__(ana, bg=R["kart_ic"], highlightbackground=R["cizgi"],
+                         highlightthickness=1, bd=0)
+        self.sayi = tk.Label(self, text="0", bg=R["kart_ic"],
+                             fg=renk or R["metin"], font=(YAZI, 20, "bold"))
+        self.sayi.pack(pady=(10, 0))
+        self.etiket = tk.Label(self, text=etiket, bg=R["kart_ic"], fg=R["solgun"],
+                               font=(YAZI, 9))
+        self.etiket.pack(pady=(0, 10))
+
+    def ayarla(self, deger):
+        self.sayi.configure(text=str(deger))
+
+    def etiketi_ayarla(self, metin):
+        self.etiket.configure(text=metin)
+
+
+class Ilerleme(tk.Canvas):
+    """Ince ilerleme cubugu."""
+
+    def __init__(self, ana, genislik=300, yukseklik=6, zemin=None,
+                 ray=None, renk=None):
+        zemin = zemin or R["kart"]
+        super().__init__(ana, width=genislik, height=yukseklik, bg=zemin,
+                         highlightthickness=0, bd=0)
+        self._g, self._y = genislik, yukseklik
+        yuvarlak_dikdortgen(self, 0, 0, genislik, yukseklik, yukseklik / 2,
+                            fill=ray or R["cizgi"], outline="")
+        self._renk = renk or R["vurgu"]
+        self._dolu = None
+
+    def ayarla(self, oran, bas=0.0):
+        """bas..oran arasini doldurur; bas>0 ise kayan parca cizer."""
+        bas = max(0.0, min(1.0, bas))
+        oran = max(0.0, min(1.0, oran))
+        if self._dolu:
+            self.delete(self._dolu)
+            self._dolu = None
+        if oran - bas > 0.01:
+            self._dolu = yuvarlak_dikdortgen(
+                self, self._g * bas, 0, self._g * oran, self._y, self._y / 2,
+                fill=self._renk, outline="")
