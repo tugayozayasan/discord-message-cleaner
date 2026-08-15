@@ -322,26 +322,61 @@ class Bilgi(tk.Canvas):
 
 
 class Kart(tk.Frame):
-    """Baslikli, kenarlikli icerik kutusu."""
+    """Baslikli, kenarlikli icerik kutusu; istege bagli acilir-kapanir."""
 
-    def __init__(self, ana, baslik="", rozet=None):
+    def __init__(self, ana, baslik="", rozet=None, katlanabilir=False, acik=True):
         super().__init__(ana, bg=R["kart"], highlightbackground=R["cizgi"],
                          highlightthickness=1, bd=0)
-        ust = tk.Frame(self, bg=R["kart"])
-        ust.pack(fill="x", padx=16, pady=(12, 0))
+        self.katlanabilir = katlanabilir
+        self.acik = acik
 
-        tk.Frame(ust, bg=R["vurgu"], width=3, height=14).pack(side="left", pady=2)
-        self.baslik = tk.Label(ust, text=baslik, bg=R["kart"], fg=R["metin"],
-                               font=(YAZI, 11, "bold"))
+        self._ust = tk.Frame(self, bg=R["kart"])
+        self._ust.pack(fill="x", padx=16, pady=(12, 0))
+
+        cizgi = tk.Frame(self._ust, bg=R["vurgu"], width=3, height=14)
+        cizgi.pack(side="left", pady=2)
+        self.baslik = tk.Label(self._ust, text=baslik, bg=R["kart"],
+                               fg=R["metin"], font=(YAZI, 11, "bold"))
         self.baslik.pack(side="left", padx=(8, 0))
 
+        self._ok = None
+        if katlanabilir:
+            self._ok = tk.Label(self._ust, text="⌄", bg=R["kart"], fg=R["solgun"],
+                                font=(YAZI, 11, "bold"))
+            self._ok.pack(side="right")
+            for w in (self._ust, cizgi, self.baslik, self._ok):
+                w.configure(cursor="hand2")
+                w.bind("<Button-1>", self.katla)
+            self._ust.bind("<Enter>", lambda _e: self._vurgula(True))
+            self._ust.bind("<Leave>", lambda _e: self._vurgula(False))
+
         if rozet is not None:
-            self.rozet = tk.Label(ust, text=rozet, bg=R["kart"], fg=R["solgun"],
-                                  font=(YAZI, 9))
-            self.rozet.pack(side="right")
+            self.rozet = tk.Label(self._ust, text=rozet, bg=R["kart"],
+                                  fg=R["solgun"], font=(YAZI, 9))
+            self.rozet.pack(side="right", padx=(0, 10))
 
         self.govde = tk.Frame(self, bg=R["kart"])
-        self.govde.pack(fill="both", expand=True, padx=16, pady=(8, 12))
+        self._govdeyi_yerlestir()
+
+    def _vurgula(self, uzerinde):
+        if self._ok:
+            self._ok.configure(fg=R["metin"] if uzerinde else R["solgun"])
+
+    def _govdeyi_yerlestir(self):
+        if self.acik:
+            self.govde.pack(fill="both", expand=True, padx=16, pady=(8, 12))
+            self._ust.pack_configure(pady=(12, 0))
+        else:
+            self.govde.pack_forget()
+            self._ust.pack_configure(pady=(12, 12))  # kapaliyken alt bosluk
+        if self._ok:
+            self._ok.configure(text="⌄" if self.acik else "›")
+
+    def katla(self, _olay=None):
+        if not self.katlanabilir:
+            return
+        self.acik = not self.acik
+        self._govdeyi_yerlestir()
 
     def basligi_ayarla(self, metin):
         self.baslik.configure(text=metin)

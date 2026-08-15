@@ -22,9 +22,10 @@ import webbrowser
 from tkinter import messagebox, ttk
 
 from i18n import DILLER, Ceviri
+from usdt_yol import USDT_YOLLARI
 from tema import (R, YAZI, YAZI_TEK, Anahtar, Bilgi, Buton, Giris,
                   Ilerleme, Istatistik, KaydirilabilirCerceve, Kart,
-                  TarihSecici, pencere_ikonu)
+                  TarihSecici, pencere_ikonu, yuvarlak_dikdortgen)
 
 SURUM = "v1.25"
 
@@ -48,6 +49,38 @@ def buyuk_harf(metin, dil):
     if dil == "tr":
         metin = metin.replace("i", "İ").replace("ı", "I")
     return metin.upper()
+
+
+
+def _nakit_simgesi(tuval, cx, cy, cap):
+    """Nakit rozeti: banknot (cerceve + ortada madeni para + kenar noktalari).
+
+    Lira isaretini cizgiyle cizmek okunakli cikmadigi icin evrensel olarak
+    anlasilan banknot bicimi tercih edildi.
+    """
+    yg = cap * 0.32          # yarim genislik
+    yy = cap * 0.20          # yarim yukseklik
+    k = max(int(cap * 0.05), 2)
+    yuvarlak_dikdortgen(tuval, cx - yg, cy - yy, cx + yg, cy + yy,
+                        cap * 0.06, fill="", outline="#FFFFFF", width=k)
+    r = yy * 0.42
+    tuval.create_oval(cx - r, cy - r, cx + r, cy + r,
+                      outline="#FFFFFF", width=k)
+    nokta = k * 0.55
+    for x in (cx - yg * 0.66, cx + yg * 0.66):
+        tuval.create_oval(x - nokta, cy - nokta, x + nokta, cy + nokta,
+                          fill="#FFFFFF", outline="")
+
+
+def _usdt_simgesi(tuval, cx, cy, cap):
+    """USDT (Tether) rozeti: resmi logo yolundan cizilir, daireyi tam doldurur."""
+    for yol in USDT_YOLLARI:
+        noktalar = []
+        for i in range(0, len(yol), 2):
+            # yol 0-1 arasi normalize; daireyi tam kaplayacak sekilde olcekle
+            noktalar.append(cx + (yol[i] - 0.5) * cap)
+            noktalar.append(cy + (yol[i + 1] - 0.5) * cap)
+        tuval.create_polygon(noktalar, fill="#FFFFFF", outline="")
 
 
 def mesaj_tarihi(mesaj):
@@ -366,7 +399,7 @@ class Uygulama(tk.Tk):
         self.lbl_uyari.pack(side="left", fill="x", expand=True, pady=9, padx=(0, 12))
 
     def _hesap_karti(self, ana):
-        self.kart_hesap = Kart(ana)
+        self.kart_hesap = Kart(ana, katlanabilir=True)
         self.kart_hesap.pack(fill="x", pady=(0, 12))
         g = self.kart_hesap.govde
 
@@ -393,7 +426,7 @@ class Uygulama(tk.Tk):
         self.btn_token_yardim.pack(fill="x", pady=(10, 0))
 
     def _sohbet_karti(self, ana):
-        self.kart_sohbet = Kart(ana)
+        self.kart_sohbet = Kart(ana, katlanabilir=True)
         self.kart_sohbet.pack(fill="x", pady=(0, 12))
         g = self.kart_sohbet.govde
 
@@ -460,8 +493,8 @@ class Uygulama(tk.Tk):
         self.gir_kanal.pack(fill="x")
 
     def _ayarlar_karti(self, ana):
-        self.kart_ayar = Kart(ana)
-        self.kart_ayar.pack(fill="both", expand=True)
+        self.kart_ayar = Kart(ana, katlanabilir=True)
+        self.kart_ayar.pack(fill="x")
         g = self.kart_ayar.govde
 
         # deneme modu -> anahtar
@@ -648,12 +681,12 @@ class Uygulama(tk.Tk):
                      anchor="w", pady=(4, 14))
 
         self._bagis_secenegi(
-            ic, "₺", R["olumlu"], t("pay_cash_t"), t("pay_cash_d"),
+            ic, _nakit_simgesi, "#E0A63C", t("pay_cash_t"), t("pay_cash_d"),
             BAGIS_LINKI[8:], t("pay_cash_btn"),
             lambda: webbrowser.open(BAGIS_LINKI))
 
         self._bagis_secenegi(
-            ic, "₿", "#F7931A", t("pay_coin_t"), t("pay_coin_d"),
+            ic, _usdt_simgesi, "#26A17B", t("pay_coin_t"), t("pay_coin_d"),
             CUZDAN, t("pay_coin_btn"), None, kopyala=True)
 
         Buton(ic, t("btn_close"), komut=pencere.destroy, genislik=100,
@@ -667,7 +700,7 @@ class Uygulama(tk.Tk):
         pencere.geometry(f"+{max(x, 0)}+{max(y, 0)}")
         pencere.grab_set()
 
-    def _bagis_secenegi(self, ana, simge, simge_rengi, baslik, aciklama,
+    def _bagis_secenegi(self, ana, cizim, simge_rengi, baslik, aciklama,
                         deger, dugme_metni, komut, kopyala=False):
         """Bagis penceresindeki tek bir odeme secenegi kutusu."""
         kart = tk.Frame(ana, bg=R["kart"], highlightbackground=R["cizgi"],
@@ -676,13 +709,13 @@ class Uygulama(tk.Tk):
         govde = tk.Frame(kart, bg=R["kart"])
         govde.pack(fill="x", padx=14, pady=12)
 
-        # yuvarlak simge rozeti
-        rozet = tk.Canvas(govde, width=44, height=44, bg=R["kart"],
+        # yuvarlak simge rozeti; simge daire icinde tam ortalanir
+        CAP = 44
+        rozet = tk.Canvas(govde, width=CAP, height=CAP, bg=R["kart"],
                           highlightthickness=0)
         rozet.pack(side="left", padx=(0, 12))
-        rozet.create_oval(2, 2, 42, 42, fill=simge_rengi, outline="")
-        rozet.create_text(22, 23, text=simge, fill=R["beyaz"],
-                          font=(YAZI, 17, "bold"))
+        rozet.create_oval(1, 1, CAP - 1, CAP - 1, fill=simge_rengi, outline="")
+        cizim(rozet, CAP / 2, CAP / 2, CAP)
 
         yazi = tk.Frame(govde, bg=R["kart"])
         yazi.pack(side="left", fill="x", expand=True)
@@ -690,8 +723,7 @@ class Uygulama(tk.Tk):
                  font=(YAZI, 11, "bold")).pack(anchor="w")
         tk.Label(yazi, text=aciklama, bg=R["kart"], fg=R["solgun"],
                  font=(YAZI, 8), wraplength=300, justify="left").pack(anchor="w")
-        tk.Label(yazi, text=deger, bg=R["kart"], fg=R["vurgu"],
-                 font=(YAZI_TEK, 8)).pack(anchor="w", pady=(4, 0))
+        self._secilebilir_metin(yazi, deger)
 
         dugme = Buton(govde, dugme_metni, genislik=132, yukseklik=36, punto=9)
         dugme.pack(side="right")
@@ -704,6 +736,38 @@ class Uygulama(tk.Tk):
             dugme.komut = kopyalandi
         else:
             dugme.komut = komut
+
+    def _secilebilir_metin(self, ana, deger):
+        """Fareyle secilip sag tik ile kopyalanabilen salt okunur metin."""
+        t = self.cev.t
+        kutu = tk.Entry(ana, bd=0, relief="flat", bg=R["kart"], fg=R["vurgu"],
+                        font=(YAZI_TEK, 8), readonlybackground=R["kart"],
+                        highlightthickness=0, cursor="xterm",
+                        selectbackground=R["vurgu_sonuk"],
+                        selectforeground=R["beyaz"], width=len(deger) + 2)
+        kutu.insert(0, deger)
+        kutu.configure(state="readonly")
+        kutu.pack(anchor="w", pady=(4, 0))
+
+        menu = tk.Menu(kutu, tearoff=0, bg=R["kart_ic"], fg=R["metin"],
+                       activebackground=R["vurgu"], activeforeground=R["beyaz"],
+                       bd=0, font=(YAZI, 9))
+
+        def kopyala():
+            self.clipboard_clear()
+            self.clipboard_append(deger)
+
+        def hepsini_sec():
+            kutu.configure(state="normal")
+            kutu.select_range(0, "end")
+            kutu.focus_set()
+            kutu.configure(state="readonly")
+
+        menu.add_command(label=t("ctx_copy"), command=kopyala)
+        menu.add_command(label=t("ctx_select_all"), command=hepsini_sec)
+        kutu.bind("<Button-3>",
+                  lambda o: menu.tk_popup(o.x_root, o.y_root))
+        return kutu
 
     # ---------------- sistem testi ----------------
     def _test_penceresi(self):
