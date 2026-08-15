@@ -8,8 +8,8 @@
 
 Türkçe · English · Español · Deutsch
 
-[![Son sürüm](https://img.shields.io/github/v/release/KULLANICI_ADIN/discord-mesaj-temizleyici?label=son%20s%C3%BCr%C3%BCm&color=E30A17)](../../releases/latest)
-[![İndirme](https://img.shields.io/github/downloads/KULLANICI_ADIN/discord-mesaj-temizleyici/total?label=indirme&color=3BA55D)](../../releases)
+[![Son sürüm](https://img.shields.io/github/v/release/tugayozayasan/discord-mesaj-temizleyici?label=son%20s%C3%BCr%C3%BCm&color=E30A17)](../../releases/latest)
+[![İndirme](https://img.shields.io/github/downloads/tugayozayasan/discord-mesaj-temizleyici/total?label=indirme&color=3BA55D)](../../releases)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Bağımlılık](https://img.shields.io/badge/bağımlılık-yok-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D4)
@@ -109,7 +109,7 @@ Kurulum gerekmez, Python gerekmez, tek dosyadır.
 ### Kaynaktan çalıştırma
 
 ```bash
-git clone https://github.com/KULLANICI_ADIN/discord-mesaj-temizleyici.git
+git clone https://github.com/tugayozayasan/discord-mesaj-temizleyici.git
 cd discord-mesaj-temizleyici
 python cleaner.py
 ```
