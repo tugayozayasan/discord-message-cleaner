@@ -52,6 +52,12 @@ class AcilisEkrani:
 
     # ---------- sabit gorsel ogeler ----------
     def _zemini_ciz(self):
+        # Bayrak once cizilir; canvas cizim sirasi = katman sirasi, yani en altta
+        # kalir ve portre/yazilar uzerine biner.
+        bayrak = self._gorsel_yukle("bayrak_kose.png")
+        if bayrak:
+            self.tuval.create_image(8, 8, image=bayrak, anchor="nw")
+
         self.tuval.create_rectangle(7, 7, G - 7, Y - 7, outline="#FFFFFF", width=2)
 
         portre = self._gorsel_yukle("ataturk_beyaz.png")

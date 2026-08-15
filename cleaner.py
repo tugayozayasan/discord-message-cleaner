@@ -39,6 +39,13 @@ CUZDAN = "0x413c2983959c53caa9ed07cae1e28f8da995257c"  # USDT / BEP20 (BSC)
 DIPNOT_SOLUK = "#8E3138"
 
 
+def buyuk_harf(metin, dil):
+    """Buyuk harfe cevirir; Turkce'de i -> I degil, i -> İ olur."""
+    if dil == "tr":
+        metin = metin.replace("i", "İ").replace("ı", "I")
+    return metin.upper()
+
+
 class ApiHatasi(Exception):
     pass
 
@@ -500,8 +507,11 @@ class Uygulama(tk.Tk):
         # sol: bagis dugmeleri
         sol = tk.Frame(bar, bg=R["kart"])
         sol.grid(row=0, column=0, sticky="w", padx=(16, 0))
-        self.btn_bagis = Buton(sol, "", komut=self._bagis_ac, genislik=132,
-                               yukseklik=34, punto=9)
+        self.btn_bagis = Buton(
+            sol, "", komut=self._bagis_ac, genislik=196, yukseklik=44,
+            dolgu=R["beyaz"], dolgu_hover="#F1F1F3", yazi_rengi="#111318",
+            kenar=R["vurgu"], kenar_kalinlik=3, yaricap=22, punto=11,
+            simge="♥", simge_rengi=R["vurgu"], simge_punto=15)
         self.btn_bagis.pack(side="left", pady=12)
 
         # orta: dipnot + soluk ingilizce satiri
@@ -514,10 +524,8 @@ class Uygulama(tk.Tk):
                                        font=(YAZI, 8))
         self.lbl_dipnot_alt.pack()
 
-        # sag: kisaltilmis cuzdan adresi
-        tk.Label(bar, text=f"USDT · BEP20 · {CUZDAN[:8]}…{CUZDAN[-6:]}",
-                 bg=R["kart"], fg=R["solgun"],
-                 font=(YAZI_TEK, 8)).grid(row=0, column=2, sticky="e", padx=(0, 16))
+        # sag: dipnot tam ortada kalsin diye sol taraftaki dugme kadar bosluk
+        tk.Frame(bar, bg=R["kart"], width=148).grid(row=0, column=2, sticky="e")
 
     def _bagis_ac(self):
         """Nakit ve coin secenegini gosteren kucuk pencere."""
@@ -721,7 +729,7 @@ class Uygulama(tk.Tk):
         self.btn_basla.metni_ayarla(t("btn_start"))
         self.btn_dur.metni_ayarla(t("btn_stop"))
         self.btn_temizle.metni_ayarla(t("btn_clear"))
-        self.btn_bagis.metni_ayarla(f"♥  {t('btn_donate')}")
+        self.btn_bagis.metni_ayarla(buyuk_harf(t("btn_donate"), self.cev.dil))
         self.btn_token_yardim.metni_ayarla(f"?  {t('btn_how_token')}")
 
         for anahtar, kutu in self.kutular.items():

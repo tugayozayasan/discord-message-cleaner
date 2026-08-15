@@ -88,7 +88,8 @@ class Buton(tk.Canvas):
 
     def __init__(self, ana, metin, komut=None, genislik=120, yukseklik=38,
                  dolgu=None, dolgu_hover=None, yazi_rengi=None,
-                 kenar=None, kalin=True, zemin=None, yaricap=10, punto=10):
+                 kenar=None, kalin=True, zemin=None, yaricap=10, punto=10,
+                 kenar_kalinlik=1, simge=None, simge_rengi=None, simge_punto=None):
         zemin = zemin or R["kart"]
         super().__init__(ana, width=genislik, height=yukseklik, bg=zemin,
                          highlightthickness=0, bd=0)
@@ -100,18 +101,43 @@ class Buton(tk.Canvas):
         self.aktif = True
         self._g, self._y, self._yaricap = genislik, yukseklik, yaricap
 
+        pay = kenar_kalinlik / 2 + 0.5
         self._sekil = yuvarlak_dikdortgen(
-            self, 1, 1, genislik - 1, yukseklik - 1, yaricap,
+            self, pay, pay, genislik - pay, yukseklik - pay, yaricap,
             fill=self.dolgu, outline=self.kenar or self.dolgu,
-            width=1 if self.kenar else 0)
+            width=kenar_kalinlik if self.kenar else 0)
         self._yazi = self.create_text(
             genislik / 2, yukseklik / 2, text=metin, fill=self.yazi_rengi,
             font=(YAZI, punto, "bold" if kalin else "normal"))
+
+        # Metnin sagina, kendi rengiyle kucuk bir simge (orn. kalp)
+        self._simge = None
+        if simge:
+            self._simge = self.create_text(
+                0, yukseklik / 2, text=simge, fill=simge_rengi or self.yazi_rengi,
+                font=(YAZI, simge_punto or punto, "bold"))
+            self._yerlestir()
 
         self.bind("<Enter>", self._gir)
         self.bind("<Leave>", self._cik)
         self.bind("<Button-1>", self._tikla)
         self.configure(cursor="hand2")
+
+    def _yerlestir(self):
+        """Metin + simge ikilisini birlikte ortalar."""
+        if not self._simge:
+            return
+        ARA = 10
+        yazi_kutu = self.bbox(self._yazi)
+        simge_kutu = self.bbox(self._simge)
+        if not yazi_kutu or not simge_kutu:
+            return
+        yazi_g = yazi_kutu[2] - yazi_kutu[0]
+        simge_g = simge_kutu[2] - simge_kutu[0]
+        toplam = yazi_g + ARA + simge_g
+        sol = (self._g - toplam) / 2
+        self.coords(self._yazi, sol + yazi_g / 2, self._y / 2)
+        self.coords(self._simge, sol + yazi_g + ARA + simge_g / 2, self._y / 2)
 
     def _gir(self, _=None):
         if self.aktif:
@@ -127,6 +153,7 @@ class Buton(tk.Canvas):
 
     def metni_ayarla(self, metin):
         self.itemconfig(self._yazi, text=metin)
+        self._yerlestir()
 
     def durum(self, aktif):
         self.aktif = aktif
