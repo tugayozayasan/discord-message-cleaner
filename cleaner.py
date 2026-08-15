@@ -10,6 +10,7 @@ askiya alinabilir. Kullanim tamamen kendi sorumlulugundadir.
 Bu program hicbir veriyi diske yazmaz. Token yalnizca bellekte tutulur.
 """
 
+import datetime
 import json
 import queue
 import threading
@@ -22,7 +23,10 @@ from tkinter import messagebox, ttk
 
 from i18n import DILLER, Ceviri
 from tema import (R, YAZI, YAZI_TEK, Anahtar, Bilgi, Buton, Giris,
-                  Ilerleme, Istatistik, Kart, pencere_ikonu)
+                  Ilerleme, Istatistik, KaydirilabilirCerceve, Kart,
+                  TarihSecici, pencere_ikonu)
+
+SURUM = "v1.25"
 
 API = "https://discord.com/api/v10"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -44,6 +48,18 @@ def buyuk_harf(metin, dil):
     if dil == "tr":
         metin = metin.replace("i", "İ").replace("ı", "I")
     return metin.upper()
+
+
+def mesaj_tarihi(mesaj):
+    """Discord mesajinin gonderim zamanini timezone'suz datetime olarak verir."""
+    ham = mesaj.get("timestamp")
+    if not ham:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(
+            ham.replace("Z", "+00:00")).replace(tzinfo=None)
+    except ValueError:
+        return None
 
 
 class ApiHatasi(Exception):
@@ -137,6 +153,8 @@ class Isci(threading.Thread):
         gecikme = self.ayarlar["gecikme"]
         limit = self.ayarlar["limit"]
         filtre = self.ayarlar["filtre"].lower().strip()
+        bas_tarih = self.ayarlar.get("bas_tarih")
+        bit_tarih = self.ayarlar.get("bit_tarih")
 
         self.yaz(t("log_account", name=ben.get("username"), id=benim_id), "baslik")
         self.yaz(t("log_mode_dry") if deneme else t("log_mode_real"),
@@ -164,6 +182,15 @@ class Isci(threading.Thread):
                     continue
                 if mesaj.get("type", 0) not in SILINEBILIR_TIPLER:
                     continue
+                gonderim = mesaj_tarihi(mesaj)
+                if gonderim:
+                    # yeniden eskiye tariyoruz: baslangictan eskiye dustuysek biter
+                    if bas_tarih and gonderim < bas_tarih:
+                        self.durdur.set()
+                        break
+                    if bit_tarih and gonderim > bit_tarih:
+                        continue
+
                 icerik = mesaj.get("content", "")
                 if filtre and filtre not in icerik.lower():
                     continue
@@ -193,6 +220,8 @@ class Isci(threading.Thread):
                     time.sleep(gecikme)
 
                 self.kuyruk.put(("sayac", (tarandi, silindi, atlandi, basarisiz)))
+                self.kuyruk.put(("ilerleme", (silindi, limit, gonderim,
+                                              bas_tarih)))
                 if limit and silindi >= limit:
                     self.yaz(t("log_limit", n=limit), "uyari")
                     self.durdur.set()
@@ -213,7 +242,10 @@ class Uygulama(tk.Tk):
         self.durdur = threading.Event()
         self.kuyruk = queue.Queue()
         self.kanallar = []
+        self.sunucular = []
+        self.gkanallar = []
         self._animasyon = None
+        self._oran = None  # None = toplam bilinmiyor, kayan cubuk gosterilir
 
         self.configure(bg=R["zemin"])
         pencere_ikonu(self)
@@ -266,9 +298,10 @@ class Uygulama(tk.Tk):
         govde = tk.Frame(self, bg=R["zemin"])
         govde.pack(fill="both", expand=True, padx=18, pady=14)
 
-        sol = tk.Frame(govde, bg=R["zemin"], width=400)
-        sol.pack(side="left", fill="y", padx=(0, 14))
-        sol.pack_propagate(False)
+        # sol sutun kaydirilabilir: kart eklendikce kisa ekranlarda tasmasin
+        sol_sarmal = KaydirilabilirCerceve(govde, genislik=400)
+        sol_sarmal.pack(side="left", fill="y", padx=(0, 14))
+        sol = sol_sarmal.ic
         self._hesap_karti(sol)
         self._sohbet_karti(sol)
         self._ayarlar_karti(sol)
@@ -290,6 +323,9 @@ class Uygulama(tk.Tk):
         self.lbl_baslik = tk.Label(sol, bg=R["kart"], fg=R["metin"],
                                    font=(YAZI, 14, "bold"))
         self.lbl_baslik.pack(side="left", padx=(10, 0))
+        tk.Label(sol, text=SURUM, bg=R["kart_ic"], fg=R["solgun"],
+                 font=(YAZI, 8, "bold"), padx=8, pady=3).pack(side="left",
+                                                              padx=(10, 0))
 
         sag = tk.Frame(bar, bg=R["kart"])
         sag.pack(side="right", padx=20)
@@ -361,10 +397,25 @@ class Uygulama(tk.Tk):
         self.kart_sohbet.pack(fill="x", pady=(0, 12))
         g = self.kart_sohbet.govde
 
-        self.lbl_dm = tk.Label(g, bg=R["kart"], fg=R["solgun"], font=(YAZI, 9))
+        # kaynak secici: ozel sohbet / sunucu
+        self.kaynak = "dm"
+        self.kaynak_butonlari = {}
+        secici = tk.Frame(g, bg=R["kart_ic"], highlightbackground=R["cizgi"],
+                          highlightthickness=1)
+        secici.pack(fill="x", pady=(0, 10))
+        for kod in ("dm", "guild"):
+            b = tk.Label(secici, bg=R["kart_ic"], fg=R["solgun"],
+                         font=(YAZI, 9, "bold"), pady=7, cursor="hand2")
+            b.pack(side="left", fill="x", expand=True)
+            b.bind("<Button-1>", lambda _e, k=kod: self._kaynagi_degistir(k))
+            self.kaynak_butonlari[kod] = b
+
+        # --- ozel sohbet gorunumu ---
+        self.cerceve_dm = tk.Frame(g, bg=R["kart"])
+        self.lbl_dm = tk.Label(self.cerceve_dm, bg=R["kart"], fg=R["solgun"],
+                               font=(YAZI, 9))
         self.lbl_dm.pack(anchor="w", pady=(0, 6))
-        # acilir liste + yaninda yenileme dugmesi
-        satir_dm = tk.Frame(g, bg=R["kart"])
+        satir_dm = tk.Frame(self.cerceve_dm, bg=R["kart"])
         satir_dm.pack(fill="x")
         self.acilir = ttk.Combobox(satir_dm, state="readonly",
                                    style="Koyu.TCombobox", font=(YAZI, 10))
@@ -375,6 +426,33 @@ class Uygulama(tk.Tk):
                                 dolgu_hover=R["kart_hover"], yazi_rengi=R["metin"],
                                 kenar=R["cizgi"], punto=12)
         self.btn_yenile.pack(side="left", padx=(8, 0))
+
+        # --- sunucu gorunumu ---
+        self.cerceve_sunucu = tk.Frame(g, bg=R["kart"])
+        self.lbl_sunucu = tk.Label(self.cerceve_sunucu, bg=R["kart"],
+                                   fg=R["solgun"], font=(YAZI, 9))
+        self.lbl_sunucu.pack(anchor="w", pady=(0, 6))
+        satir_s = tk.Frame(self.cerceve_sunucu, bg=R["kart"])
+        satir_s.pack(fill="x")
+        self.acilir_sunucu = ttk.Combobox(satir_s, state="readonly",
+                                          style="Koyu.TCombobox", font=(YAZI, 10))
+        self.acilir_sunucu.pack(side="left", fill="x", expand=True)
+        self.acilir_sunucu.bind("<<ComboboxSelected>>", self._sunucu_secildi)
+        self.btn_sunucu_yenile = Buton(
+            satir_s, "↻", komut=self.sunuculari_yenile, genislik=36,
+            yukseklik=30, dolgu=R["kart_ic"], dolgu_hover=R["kart_hover"],
+            yazi_rengi=R["metin"], kenar=R["cizgi"], punto=12)
+        self.btn_sunucu_yenile.pack(side="left", padx=(8, 0))
+
+        self.lbl_gkanal = tk.Label(self.cerceve_sunucu, bg=R["kart"],
+                                   fg=R["solgun"], font=(YAZI, 9))
+        self.lbl_gkanal.pack(anchor="w", pady=(10, 6))
+        self.acilir_gkanal = ttk.Combobox(self.cerceve_sunucu, state="readonly",
+                                          style="Koyu.TCombobox", font=(YAZI, 10))
+        self.acilir_gkanal.pack(fill="x")
+        self.acilir_gkanal.bind("<<ComboboxSelected>>", self._gkanal_secildi)
+
+        self.cerceve_dm.pack(fill="x")
 
         self.lbl_kanal = tk.Label(g, bg=R["kart"], fg=R["solgun"], font=(YAZI, 9))
         self.lbl_kanal.pack(anchor="w", pady=(10, 5))
@@ -438,6 +516,17 @@ class Uygulama(tk.Tk):
                                          font=(YAZI, 8))
         self.lbl_filtre_ipucu.pack(anchor="w", pady=(2, 0))
 
+        # tarih araligi: ayrintilar ayri pencerede, burada tek satir ozet
+        self.bas_tarih = None
+        self.bit_tarih = None
+        self.lbl_tarih = tk.Label(g, bg=R["kart"], fg=R["solgun"], font=(YAZI, 9))
+        self.lbl_tarih.pack(anchor="w", pady=(14, 6))
+        self.btn_tarih = Buton(g, "", komut=self._tarih_penceresi, genislik=368,
+                               yukseklik=34, dolgu=R["kart_ic"],
+                               dolgu_hover=R["kart_hover"], yazi_rengi=R["metin"],
+                               kenar=R["cizgi"], kalin=False, punto=9)
+        self.btn_tarih.pack(fill="x")
+
     def _istatistikler(self, ana):
         satir = tk.Frame(ana, bg=R["zemin"])
         satir.pack(fill="x")
@@ -466,8 +555,20 @@ class Uygulama(tk.Tk):
         self.btn_dur.pack(side="left", padx=10)
         self.btn_dur.durum(False)
 
-        self.cubuk = Ilerleme(ic, genislik=240, yukseklik=6)
-        self.cubuk.pack(side="right", pady=18)
+        self.btn_test = Buton(ic, "", komut=self._test_penceresi, genislik=120,
+                              yukseklik=42, dolgu=R["kart_ic"],
+                              dolgu_hover=R["kart_hover"], yazi_rengi=R["metin"],
+                              kenar=R["cizgi"], kalin=False)
+        self.btn_test.pack(side="left")
+
+        # ilerleme: yuvarlak uclu ince cubuk + yuzde/durum yazisi
+        ilerleme_kutu = tk.Frame(ic, bg=R["kart"])
+        ilerleme_kutu.pack(side="right")
+        self.lbl_ilerleme = tk.Label(ilerleme_kutu, bg=R["kart"], fg=R["solgun"],
+                                     font=(YAZI, 9), anchor="e")
+        self.lbl_ilerleme.pack(anchor="e", pady=(0, 6))
+        self.cubuk = Ilerleme(ilerleme_kutu, genislik=230, yukseklik=8)
+        self.cubuk.pack(anchor="e")
 
     def _kayit_karti(self, ana):
         self.kart_kayit = Kart(ana)
@@ -604,6 +705,152 @@ class Uygulama(tk.Tk):
         else:
             dugme.komut = komut
 
+    # ---------------- sistem testi ----------------
+    def _test_penceresi(self):
+        """Hicbir sey silmeden baglanti, izin ve kanal kontrolu yapar."""
+        t = self.cev.t
+        pencere = tk.Toplevel(self)
+        pencere.title(t("test_title"))
+        pencere.configure(bg=R["zemin"])
+        pencere.resizable(False, False)
+        pencere.transient(self)
+        pencere_ikonu(pencere)
+
+        ic = tk.Frame(pencere, bg=R["zemin"])
+        ic.pack(fill="both", expand=True, padx=22, pady=18)
+        tk.Label(ic, text=t("test_title"), bg=R["zemin"], fg=R["metin"],
+                 font=(YAZI, 14, "bold")).pack(anchor="w")
+        tk.Label(ic, text=t("test_intro"), bg=R["zemin"], fg=R["solgun"],
+                 font=(YAZI, 9), wraplength=460, justify="left").pack(
+                     anchor="w", pady=(4, 14))
+
+        kontroller = ["test_c_token", "test_c_dm", "test_c_guild",
+                      "test_c_channel", "test_c_mine", "test_c_rate"]
+        satirlar = {}
+        for anahtar in kontroller:
+            kutu = tk.Frame(ic, bg=R["kart"], highlightbackground=R["cizgi"],
+                            highlightthickness=1)
+            kutu.pack(fill="x", pady=(0, 6))
+            durum = tk.Label(kutu, text="•", bg=R["kart"], fg=R["solgun"],
+                             font=(YAZI, 13, "bold"), width=2)
+            durum.pack(side="left", padx=(12, 8), pady=10)
+            yazi = tk.Frame(kutu, bg=R["kart"])
+            yazi.pack(side="left", fill="x", expand=True, pady=8)
+            tk.Label(yazi, text=t(anahtar), bg=R["kart"], fg=R["metin"],
+                     font=(YAZI, 9, "bold")).pack(anchor="w")
+            sonuc = tk.Label(yazi, text="—", bg=R["kart"], fg=R["solgun"],
+                             font=(YAZI, 8), wraplength=380, justify="left")
+            sonuc.pack(anchor="w")
+            satirlar[anahtar] = (durum, sonuc)
+
+        alt = tk.Frame(ic, bg=R["zemin"])
+        alt.pack(fill="x", pady=(10, 0))
+        btn_calistir = Buton(alt, t("test_run"), genislik=170, yukseklik=38,
+                             punto=9, zemin=R["zemin"])
+        btn_calistir.pack(side="right")
+        Buton(alt, t("btn_close"), komut=pencere.destroy, genislik=100,
+              yukseklik=38, dolgu=R["kart_ic"], dolgu_hover=R["kart_hover"],
+              yazi_rengi=R["metin"], kenar=R["cizgi"], kalin=False, punto=9,
+              zemin=R["zemin"]).pack(side="left")
+
+        def isaretle(anahtar, tamam, aciklama):
+            durum, sonuc = satirlar[anahtar]
+            durum.configure(text="✓" if tamam else "✕",
+                            fg=R["olumlu"] if tamam else R["hata"])
+            sonuc.configure(text=aciklama,
+                            fg=R["metin"] if tamam else R["hata"])
+
+        def calistir():
+            btn_calistir.durum(False)
+            for durum, sonuc in satirlar.values():
+                durum.configure(text="•", fg=R["solgun"])
+                sonuc.configure(text=t("test_wait"), fg=R["solgun"])
+            pencere.update_idletasks()
+
+            if not self.api:
+                for anahtar in kontroller:
+                    isaretle(anahtar, False, t("dlg_need_connect_b"))
+                btn_calistir.durum(True)
+                return
+
+            # 1) token
+            try:
+                ben = self.api.al("/users/@me")
+                benim_id = ben["id"]
+                isaretle("test_c_token", True,
+                         t("test_r_token", name=ben.get("username"), id=benim_id))
+            except ApiHatasi as e:
+                for anahtar in kontroller:
+                    isaretle(anahtar, False, str(e))
+                btn_calistir.durum(True)
+                return
+            pencere.update_idletasks()
+
+            # 2) ozel sohbetler
+            try:
+                dm = self.api.al("/users/@me/channels")
+                isaretle("test_c_dm", True, t("test_r_dm", n=len(dm)))
+            except ApiHatasi as e:
+                isaretle("test_c_dm", False, str(e))
+            pencere.update_idletasks()
+
+            # 3) sunucular
+            try:
+                sunucu = self.api.al("/users/@me/guilds")
+                isaretle("test_c_guild", True, t("test_r_guild", n=len(sunucu)))
+            except ApiHatasi as e:
+                isaretle("test_c_guild", False, str(e))
+            pencere.update_idletasks()
+
+            # 4-5) secili kanal ve icindeki kendi mesajlarin
+            kanal_id = self.gir_kanal.get().strip()
+            if not kanal_id.isdigit():
+                isaretle("test_c_channel", False, t("test_none_channel"))
+                isaretle("test_c_mine", False, t("test_none_channel"))
+            else:
+                try:
+                    mesajlar = self.api.al(
+                        f"/channels/{kanal_id}/messages?limit=100")
+                    isaretle("test_c_channel", True,
+                             t("test_r_channel", n=len(mesajlar)))
+                    benim = sum(1 for m in mesajlar
+                                if m["author"]["id"] == benim_id
+                                and m.get("type", 0) in SILINEBILIR_TIPLER)
+                    if benim:
+                        isaretle("test_c_mine", True,
+                                 t("test_r_mine", n=benim, scanned=len(mesajlar)))
+                    else:
+                        isaretle("test_c_mine", False,
+                                 t("test_r_mine_zero", scanned=len(mesajlar)))
+                except ApiHatasi as e:
+                    isaretle("test_c_channel", False, str(e))
+                    isaretle("test_c_mine", False, str(e))
+            pencere.update_idletasks()
+
+            # 6) bekleme suresi guvenli mi
+            try:
+                gecikme = float(self.gir_gecikme.get().replace(",", "."))
+            except ValueError:
+                gecikme = 0.0
+            guvenli = gecikme >= 2.4
+            isaretle("test_c_rate", guvenli,
+                     t("test_r_rate", sec=gecikme,
+                       level=t("test_rate_good") if guvenli
+                       else t("test_rate_risky")))
+
+            self.yaz(t("test_done"), "bilgi")
+            btn_calistir.metni_ayarla(t("test_again"))
+            btn_calistir.durum(True)
+
+        btn_calistir.komut = calistir
+
+        pencere.update_idletasks()
+        x = self.winfo_rootx() + (self.winfo_width() - pencere.winfo_width()) // 2
+        y = self.winfo_rooty() + max(
+            (self.winfo_height() - pencere.winfo_height()) // 4, 10)
+        pencere.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        pencere.grab_set()
+
     # ---------------- token rehberi ----------------
     def _token_rehberi_ac(self):
         """Token'in nasil alinacagini adim adim anlatan pencere."""
@@ -709,7 +956,16 @@ class Uygulama(tk.Tk):
             t("btn_hide") if not self._token_gizli() else t("btn_show"))
         self.btn_baglan.metni_ayarla(t("btn_connect"))
 
+        self.kaynak_butonlari["dm"].configure(text=t("src_dm"))
+        self.kaynak_butonlari["guild"].configure(text=t("src_guild"))
+        self._kaynagi_degistir(self.kaynak)
         self.lbl_dm.configure(text=t("lbl_dm"))
+        self.lbl_sunucu.configure(text=t("lbl_guild"))
+        self.lbl_gkanal.configure(text=t("lbl_gchannel"))
+        if not self.sunucular:
+            self.acilir_sunucu.set(t("ph_guild"))
+        if not self.gkanallar:
+            self.acilir_gkanal.set(t("ph_gchannel"))
         if not self.kanallar:
             self.acilir.set(t("ph_dm"))
         self.lbl_kanal.configure(text=t("lbl_channel_id"))
@@ -725,10 +981,15 @@ class Uygulama(tk.Tk):
         self.lbl_filtre.configure(text=t("opt_contains"))
         self.gir_filtre.ipucunu_degistir(t("ph_contains"))
         self.lbl_filtre_ipucu.configure(text=t("hint_contains"))
+        self.lbl_tarih.configure(text=t("opt_date"))
+        self.btn_tarih.metni_ayarla(self._tarih_ozeti())
 
         self.btn_basla.metni_ayarla(t("btn_start"))
         self.btn_dur.metni_ayarla(t("btn_stop"))
         self.btn_temizle.metni_ayarla(t("btn_clear"))
+        self.btn_test.metni_ayarla(t("btn_test"))
+        if not (self.isci and self.isci.is_alive()):
+            self.lbl_ilerleme.configure(text=t("prog_idle"))
         self.btn_bagis.metni_ayarla(buyuk_harf(t("btn_donate"), self.cev.dil))
         self.btn_token_yardim.metni_ayarla(f"?  {t('btn_how_token')}")
 
@@ -833,6 +1094,160 @@ class Uygulama(tk.Tk):
         if sira >= 0:
             self.gir_kanal.set(self.kanallar[sira][1])
 
+    # ---------------- sunucu kanallari ----------------
+    def _kaynagi_degistir(self, kod):
+        self.kaynak = kod
+        self.cerceve_dm.pack_forget()
+        self.cerceve_sunucu.pack_forget()
+        (self.cerceve_dm if kod == "dm" else self.cerceve_sunucu).pack(
+            fill="x", before=self.lbl_kanal)
+        for k, dugme in self.kaynak_butonlari.items():
+            secili = k == kod
+            dugme.configure(fg=R["beyaz"] if secili else R["solgun"],
+                            bg=R["vurgu"] if secili else R["kart_ic"])
+        if kod == "guild" and not self.sunucular and self.api:
+            self.sunuculari_yenile()
+
+    def sunuculari_yenile(self):
+        """Uye olunan sunucularin listesini ceker."""
+        t = self.cev.t
+        if not self.api:
+            messagebox.showerror(t("dlg_need_connect_t"), t("dlg_need_connect_b"))
+            return
+        self.btn_sunucu_yenile.metni_ayarla("…")
+        self.update_idletasks()
+        try:
+            sunucular = self.api.al("/users/@me/guilds")
+        except ApiHatasi as e:
+            messagebox.showerror(t("dlg_conn_err_t"), str(e))
+            return
+        finally:
+            self.btn_sunucu_yenile.metni_ayarla("↻")
+
+        self.sunucular = sorted(
+            [(s.get("name", "?"), s["id"]) for s in sunucular],
+            key=lambda x: x[0].lower())
+        self.acilir_sunucu["values"] = [a for a, _ in self.sunucular]
+        self.acilir_gkanal["values"] = []
+        self.acilir_gkanal.set(t("ph_gchannel"))
+        self.yaz(t("log_guilds", n=len(self.sunucular)), "bilgi")
+        if self.sunucular:
+            self.acilir_sunucu.current(0)
+            self._sunucu_secildi()
+
+    def _sunucu_secildi(self, _olay=None):
+        """Secilen sunucunun yazi kanallarini ceker."""
+        t = self.cev.t
+        sira = self.acilir_sunucu.current()
+        if sira < 0 or not self.api:
+            return
+        sunucu_id = self.sunucular[sira][1]
+        self.acilir_gkanal.set(t("test_wait"))
+        self.update_idletasks()
+        try:
+            kanallar = self.api.al(f"/guilds/{sunucu_id}/channels")
+        except ApiHatasi as e:
+            self.acilir_gkanal.set(t("ph_gchannel"))
+            messagebox.showerror(t("dlg_conn_err_t"), str(e))
+            return
+
+        # 0: yazi kanali, 5: duyuru kanali — digerlerinde mesaj silinmez
+        kategoriler = {k["id"]: k.get("name", "") for k in kanallar
+                       if k.get("type") == 4}
+        self.gkanallar = []
+        for k in kanallar:
+            if k.get("type") not in (0, 5):
+                continue
+            kategori = kategoriler.get(k.get("parent_id"))
+            ad = f"#{k.get('name', '?')}"
+            self.gkanallar.append(
+                (f"{kategori} / {ad}" if kategori else ad, k["id"],
+                 k.get("position", 0)))
+        self.gkanallar.sort(key=lambda x: (x[0].lower(), x[2]))
+        self.acilir_gkanal["values"] = [a for a, _i, _p in self.gkanallar]
+        self.yaz(t("log_gchannels", n=len(self.gkanallar)), "bilgi")
+        if self.gkanallar:
+            self.acilir_gkanal.current(0)
+            self.gir_kanal.set(self.gkanallar[0][1])
+        else:
+            self.acilir_gkanal.set(t("ph_gchannel"))
+
+    def _gkanal_secildi(self, _olay=None):
+        sira = self.acilir_gkanal.current()
+        if sira >= 0:
+            self.gir_kanal.set(self.gkanallar[sira][1])
+
+    # ---------------- tarih araligi ----------------
+    def _tarih_ozeti(self):
+        t = self.cev.t
+        if not self.bas_tarih and not self.bit_tarih:
+            return t("date_all")
+        bas = self.bas_tarih.strftime("%d.%m.%Y") if self.bas_tarih else t("date_none")
+        bit = self.bit_tarih.strftime("%d.%m.%Y") if self.bit_tarih else t("date_none")
+        return f"{bas}  →  {bit}"
+
+    def _tarih_penceresi(self):
+        t = self.cev.t
+        pencere = tk.Toplevel(self)
+        pencere.title(t("date_title"))
+        pencere.configure(bg=R["zemin"])
+        pencere.resizable(False, False)
+        pencere.transient(self)
+        pencere_ikonu(pencere)
+
+        ic = tk.Frame(pencere, bg=R["zemin"])
+        ic.pack(fill="both", expand=True, padx=22, pady=18)
+        tk.Label(ic, text=t("date_title"), bg=R["zemin"], fg=R["metin"],
+                 font=(YAZI, 14, "bold")).pack(anchor="w")
+        tk.Label(ic, text=t("date_intro"), bg=R["zemin"], fg=R["solgun"],
+                 font=(YAZI, 9), wraplength=420, justify="left").pack(
+                     anchor="w", pady=(4, 16))
+
+        seciciler = {}
+        for anahtar, mevcut in (("date_from", self.bas_tarih),
+                                ("date_to", self.bit_tarih)):
+            kutu = tk.Frame(ic, bg=R["kart"], highlightbackground=R["cizgi"],
+                            highlightthickness=1)
+            kutu.pack(fill="x", pady=(0, 10))
+            tk.Label(kutu, text=t(anahtar), bg=R["kart"], fg=R["metin"],
+                     font=(YAZI, 10, "bold")).pack(anchor="w", padx=14, pady=(10, 6))
+            sec = TarihSecici(kutu, self.cev, zemin=R["kart"])
+            sec.pack(anchor="w", padx=14, pady=(0, 12))
+            sec.ayarla(mevcut)
+            seciciler[anahtar] = sec
+
+        def uygula():
+            bas = seciciler["date_from"].tarih()
+            bit = seciciler["date_to"].tarih()
+            if bas and bit and bas > bit:
+                messagebox.showerror(t("date_invalid_t"), t("date_invalid_b"),
+                                     parent=pencere)
+                return
+            self.bas_tarih = bas
+            self.bit_tarih = bit
+            self.btn_tarih.metni_ayarla(self._tarih_ozeti())
+            pencere.destroy()
+
+        def temizle():
+            for sec in seciciler.values():
+                sec.ayarla(None)
+
+        dugmeler = tk.Frame(ic, bg=R["zemin"])
+        dugmeler.pack(fill="x", pady=(8, 0))
+        Buton(dugmeler, t("date_clear"), komut=temizle, genislik=110,
+              yukseklik=36, dolgu=R["kart_ic"], dolgu_hover=R["kart_hover"],
+              yazi_rengi=R["solgun"], kenar=R["cizgi"], kalin=False, punto=9,
+              zemin=R["zemin"]).pack(side="left")
+        Buton(dugmeler, t("date_apply"), komut=uygula, genislik=150,
+              yukseklik=36, punto=9, zemin=R["zemin"]).pack(side="right")
+
+        pencere.update_idletasks()
+        x = self.winfo_rootx() + (self.winfo_width() - pencere.winfo_width()) // 2
+        y = self.winfo_rooty() + max(
+            (self.winfo_height() - pencere.winfo_height()) // 3, 10)
+        pencere.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        pencere.grab_set()
+
     def basla(self):
         t = self.cev.t
         if not self.api:
@@ -858,7 +1273,13 @@ class Uygulama(tk.Tk):
             kutu.ayarla(0)
         self.durdur = threading.Event()
         ayarlar = {"deneme": deneme, "gecikme": gecikme, "limit": limit,
-                   "filtre": self.gir_filtre.get()}
+                   "filtre": self.gir_filtre.get(),
+                   "bas_tarih": (datetime.datetime.combine(
+                       self.bas_tarih, datetime.time.min)
+                       if self.bas_tarih else None),
+                   "bit_tarih": (datetime.datetime.combine(
+                       self.bit_tarih, datetime.time.max)
+                       if self.bit_tarih else None)}
         self.isci = Isci(self.api, kanal_id, ayarlar, self.kuyruk,
                          self.durdur, self.cev)
         self.isci.start()
@@ -871,19 +1292,41 @@ class Uygulama(tk.Tk):
         self.durdur.set()
         self.yaz(self.cev.t("log_stopping"), "uyari")
 
-    # ---------------- ilerleme animasyonu ----------------
+    # ---------------- ilerleme ----------------
     def _animasyonu_baslat(self, adim=0):
+        """Toplam bilinmiyorsa kayan parca, biliniyorsa sabit oran gosterilir."""
         if self.durdur.is_set() and not (self.isci and self.isci.is_alive()):
             return
-        bas = (adim % 60) / 60.0 - 0.25
-        self.cubuk.ayarla(bas + 0.25, max(bas, 0.0))
+        if self._oran is None:
+            bas = (adim % 60) / 60.0 - 0.25
+            self.cubuk.ayarla(bas + 0.25, max(bas, 0.0))
+            self.lbl_ilerleme.configure(text=self.cev.t("prog_running"))
+        else:
+            self.cubuk.ayarla(self._oran)
+            self.lbl_ilerleme.configure(text=f"%{int(self._oran * 100)}")
         self._animasyon = self.after(28, self._animasyonu_baslat, adim + 1)
+
+    def _ilerlemeyi_hesapla(self, silindi, limit, gonderim, bas_tarih):
+        """Bilinen bir hedef varsa 0-1 arasi oran uretir, yoksa None."""
+        if limit:
+            self._oran = min(silindi / limit, 1.0)
+        elif bas_tarih and gonderim:
+            # simdiden baslangic tarihine dogru ne kadar ilerledik
+            simdi = datetime.datetime.now()
+            toplam = (simdi - bas_tarih).total_seconds()
+            kalan = (gonderim - bas_tarih).total_seconds()
+            self._oran = (min(max(1 - kalan / toplam, 0.0), 1.0)
+                          if toplam > 0 else None)
+        else:
+            self._oran = None
 
     def _animasyonu_durdur(self):
         if self._animasyon:
             self.after_cancel(self._animasyon)
             self._animasyon = None
+        self._oran = None
         self.cubuk.ayarla(0)
+        self.lbl_ilerleme.configure(text=self.cev.t("prog_idle"))
 
     # ---------------- kuyruk ----------------
     def _kuyrugu_isle(self):
@@ -897,6 +1340,8 @@ class Uygulama(tk.Tk):
                             ["stat_scanned", "stat_deleted", "stat_skipped",
                              "stat_failed"], yuk):
                         self.kutular[anahtar].ayarla(deger)
+                elif tur == "ilerleme":
+                    self._ilerlemeyi_hesapla(*yuk)
                 elif tur == "bitti":
                     self.btn_basla.durum(True)
                     self.btn_dur.durum(False)

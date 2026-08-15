@@ -3,6 +3,7 @@
 import os
 import sys
 import tkinter as tk
+from tkinter import ttk
 
 
 def kaynak_yolu(ad):
@@ -210,6 +211,9 @@ class Giris(tk.Frame):
         super().__init__(ana, bg=R["cizgi"], padx=1, pady=1)
         self._ipucu = ipucu
         self._ipucu_aktif = False
+        # Maskeleme durumunun tek kaynagi burasi. Widget'tan okunursa ipucu
+        # gosterilirken show="" oldugu icin maskeleme sessizce kayboluyor.
+        self._gercek_show = "*" if gizli else ""
 
         self.giris = tk.Entry(
             self, bd=0, relief="flat", bg=R["kart_ic"], fg=R["metin"],
@@ -226,7 +230,6 @@ class Giris(tk.Frame):
         if not self._ipucu or self.giris.get():
             return
         self._ipucu_aktif = True
-        self._gercek_show = self.giris.cget("show")
         self.giris.configure(show="", fg=R["solgun"])
         self.giris.insert(0, self._ipucu)
 
@@ -250,7 +253,7 @@ class Giris(tk.Frame):
 
     def set(self, deger):
         self._ipucu_aktif = False
-        self.giris.configure(fg=R["metin"])
+        self.giris.configure(fg=R["metin"], show=self._gercek_show)
         self.giris.delete(0, "end")
         self.giris.insert(0, deger)
 
@@ -266,9 +269,7 @@ class Giris(tk.Frame):
 
     def gizli_mi(self):
         """Ipucu gosterilirken bile gercek maskeleme durumunu verir."""
-        if self._ipucu_aktif:
-            return getattr(self, "_gercek_show", "") == "*"
-        return self.giris.cget("show") == "*"
+        return self._gercek_show == "*"
 
     def gizliligi_ayarla(self, gizli):
         yeni = "*" if gizli else ""
@@ -344,6 +345,106 @@ class Kart(tk.Frame):
 
     def basligi_ayarla(self, metin):
         self.baslik.configure(text=metin)
+
+
+class KaydirilabilirCerceve(tk.Frame):
+    """Icerigi tasarsa dikey kaydirilabilen cerceve.
+
+    Sol sutuna kart eklendikce pencere yuksekligi yetmiyordu; bu sarmalayici
+    kucuk ekranlarda da her seye erisilmesini saglar.
+    """
+
+    def __init__(self, ana, genislik=400):
+        super().__init__(ana, bg=R["zemin"])
+        self.tuval = tk.Canvas(self, bg=R["zemin"], highlightthickness=0, bd=0,
+                               width=genislik)
+        self.cubuk = tk.Scrollbar(self, orient="vertical", command=self.tuval.yview,
+                                  bg=R["kart"], troughcolor=R["zemin"], bd=0,
+                                  highlightthickness=0, width=10,
+                                  activebackground=R["vurgu"])
+        self.tuval.configure(yscrollcommand=self._cubugu_guncelle)
+        self.tuval.pack(side="left", fill="both", expand=True)
+
+        self.ic = tk.Frame(self.tuval, bg=R["zemin"])
+        self._pencere = self.tuval.create_window((0, 0), window=self.ic,
+                                                 anchor="nw", width=genislik)
+        self.ic.bind("<Configure>", self._icerik_degisti)
+        self.bind_all("<MouseWheel>", self._tekerlek, add="+")
+
+    def _icerik_degisti(self, _=None):
+        self.tuval.configure(scrollregion=self.tuval.bbox("all"))
+        self._cubuk_gerekli_mi()
+
+    def _cubugu_guncelle(self, ilk, son):
+        self.cubuk.set(ilk, son)
+        self._cubuk_gerekli_mi()
+
+    def _cubuk_gerekli_mi(self):
+        """Kaydirma cubugunu yalnizca icerik tastiginda goster."""
+        gerekli = self.ic.winfo_reqheight() > self.tuval.winfo_height()
+        if gerekli and not self.cubuk.winfo_ismapped():
+            self.cubuk.pack(side="right", fill="y")
+        elif not gerekli and self.cubuk.winfo_ismapped():
+            self.cubuk.pack_forget()
+
+    def _tekerlek(self, olay):
+        # yalnizca imlec bu cercevenin uzerindeyken kaydir
+        w = self.winfo_containing(olay.x_root, olay.y_root)
+        while w is not None:
+            if w is self:
+                self.tuval.yview_scroll(int(-olay.delta / 120), "units")
+                return
+            w = getattr(w, "master", None)
+
+
+class TarihSecici(tk.Frame):
+    """Gun / ay / yil acilir listelerinden olusan basit tarih secici."""
+
+    def __init__(self, ana, cev, zemin=None):
+        zemin = zemin or R["zemin"]
+        super().__init__(ana, bg=zemin)
+        self.cev = cev
+        import datetime
+        bu_yil = datetime.date.today().year
+
+        # Her acilir liste kendi hucresinin icinde olusturulur; baska bir
+        # cerceveye in_ ile paketlemek widget'i arkada birakiyor.
+        kutular = {}
+        for anahtar, genislik, degerler in (
+                ("date_day", 5, [f"{g:02d}" for g in range(1, 32)]),
+                ("date_month", 5, [f"{a:02d}" for a in range(1, 13)]),
+                ("date_year", 7, [str(y) for y in range(bu_yil, 2014, -1)])):
+            hucre = tk.Frame(self, bg=zemin)
+            hucre.pack(side="left", padx=(0, 10))
+            tk.Label(hucre, text=cev.t(anahtar), bg=zemin, fg=R["solgun"],
+                     font=(YAZI, 8)).pack(anchor="w", pady=(0, 3))
+            kutu = ttk.Combobox(hucre, state="readonly", width=genislik,
+                                style="Koyu.TCombobox", font=(YAZI, 10),
+                                values=[""] + degerler)
+            kutu.pack()
+            kutu.set("")
+            kutular[anahtar] = kutu
+
+        self.gun = kutular["date_day"]
+        self.ay = kutular["date_month"]
+        self.yil = kutular["date_year"]
+
+    def tarih(self):
+        """Secilen tarihi datetime.date olarak verir; eksikse None."""
+        import datetime
+        try:
+            g, a, y = int(self.gun.get()), int(self.ay.get()), int(self.yil.get())
+            return datetime.date(y, a, g)
+        except ValueError:
+            return None
+
+    def ayarla(self, tarih):
+        if tarih is None:
+            self.gun.set(""), self.ay.set(""), self.yil.set("")
+        else:
+            self.gun.set(f"{tarih.day:02d}")
+            self.ay.set(f"{tarih.month:02d}")
+            self.yil.set(str(tarih.year))
 
 
 class Istatistik(tk.Frame):

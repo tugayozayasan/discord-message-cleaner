@@ -186,6 +186,10 @@ class OnayEkrani:
         Buton(ic, t("howto_start"), komut=self._basla, genislik=200,
               yukseklik=42, zemin=R["zemin"]).pack(anchor="e", pady=(18, 0))
 
+        # Rehber sayfasi sorumluluk metninden kisa; pencereyi icerige gore kis
+        self.kok.update_idletasks()
+        self.kok.geometry(f"{G}x{self.govde.winfo_reqheight()}")
+
     def _basla(self):
         self.kabul_edildi = True
         self.kok.destroy()

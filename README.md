@@ -12,6 +12,8 @@ Türkçe · English · Español · Deutsch
 [![İndirme](https://img.shields.io/github/downloads/KULLANICI_ADIN/discord-mesaj-temizleyici/total?label=indirme&color=3BA55D)](../../releases)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Bağımlılık](https://img.shields.io/badge/bağımlılık-yok-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Windows-0078D4)
+[![Lisans](https://img.shields.io/badge/lisans-MIT-yellow)](LICENSE)
 
 ### ⬇️ [**Son sürümü indir**](../../releases/latest)
 
@@ -49,6 +51,10 @@ senin yerine, kontrollü ve yavaş bir şekilde yapar.
 | ♻️ **Otomatik yeniden deneme** | HTTP 429 (hız sınırı) alınca bekleyip kaldığı yerden devam eder |
 | 🌍 **4 dil** | Açılışta seçilir, uygulama içinden anında değiştirilebilir |
 | 🔒 **Diske hiçbir şey yazmaz** | Token yalnızca bellekte tutulur, program kapanınca gider |
+| 🏠 **Sunucu kanalları** | Sunucu ve kanal listesi otomatik çekilir, ID aramaya gerek yok |
+| 📅 **Tarih aralığı** | "Şu tarihten öncekiler" gibi seçim; ayrı pencerede, ekranı doldurmadan |
+| 📊 **İlerleme göstergesi** | Hedef belliyse yüzde, değilse akan çubuk |
+| 🧪 **Test Et** | Tek tuşla bağlantı, izin ve kanal kontrolü — hiçbir şey silinmeden |
 | 🎯 **Filtreler** | Maksimum silme sayısı ve metin filtresi |
 | ⏹️ **Her an durdurulabilir** | Durdur butonu işlemi temiz keser |
 
@@ -77,6 +83,10 @@ Metnin sonuna kadar okunmadan onay kutusu ve **Onaylıyorum** butonu açılmaz.
 <tr>
 <td width="52%" valign="top"><b>Token rehberi</b><br><br><img src="screenshots/06-token-rehberi.png"></td>
 <td width="48%" valign="top"><b>Bağış</b><br><br><img src="screenshots/07-bagis.png"></td>
+</tr>
+<tr>
+<td valign="top"><b>Tarih aralığı</b><br><br><img src="screenshots/08-tarih-araligi.png"></td>
+<td valign="top"><b>Sistem testi</b><br><br><img src="screenshots/09-sistem-testi.png"></td>
 </tr>
 </table>
 
@@ -119,12 +129,17 @@ python -m PyInstaller --onefile --windowed --name DiscordMesajTemizleyici --icon
 1. **Token'ı al.** Uygulamadaki **? Token nasıl alınır?** butonu adım adım anlatır.
 2. **Bağlan.** Sağ üstteki rozet yeşile döner, özel sohbetlerin listelenir.
    Liste eskiyse yanındaki **↻** ile yenile.
-3. **Sohbeti seç.** Listeden seç ya da sunucu kanalı için **Kanal ID** yapıştır
-   (Discord → Ayarlar → Gelişmiş → Geliştirici Modu açıkken kanala sağ tık →
-   *Kimliği Kopyala*).
-4. **Önce deneme modunda çalıştır.** Hiçbir şey silinmez; kayıt penceresinde
+3. **Sohbeti seç.** Sohbet kartındaki **Özel sohbet / Sunucu** anahtarıyla kaynağı
+   değiştir. Sunucu seçersen sunucularının ve o sunucunun yazı kanallarının
+   listesi otomatik gelir — kanal ID'si aramana gerek yok.
+4. **İstersen tarih aralığı ver.** Ayarlar kartındaki **Tarih aralığı seç**
+   butonu küçük bir pencere açar; iki tarihi seçersin, boş bıraktığın taraf
+   sınırsız sayılır.
+5. **Test Et'e bas.** Hiçbir şey silmeden token, izinler, seçili kanal ve bekleme
+   süren kontrol edilir.
+6. **Önce deneme modunda çalıştır.** Hiçbir şey silinmez; kayıt penceresinde
    nelerin silineceğini görürsün.
-5. Liste doğruysa deneme modunu kapat, **Başlat** → onayla.
+7. Liste doğruysa deneme modunu kapat, **Başlat** → onayla.
 
 ### Ayarlar
 
@@ -143,6 +158,8 @@ python -m PyInstaller --onefile --windowed --name DiscordMesajTemizleyici --icon
   uyarısı tam olarak bunun içindir.
 - Kod tamamen açık — ne yaptığını kendin okuyabilirsin. Beş dosya, harici
   bağımlılık yok.
+- Exe kod imzalama sertifikasıyla **imzalı değildir**; SmartScreen uyarısı bu
+  yüzdendir. Güvenmiyorsan kaynaktan kendin derle.
 
 ## Nasıl çalışıyor?
 
@@ -160,12 +177,12 @@ tekrar denenir.
 ## Dosya düzeni
 
 ```
-cleaner.py     ana uygulama, Discord API, bağış ve token rehberi pencereleri
+cleaner.py     ana uygulama, Discord API, tarih/test/bağış/token pencereleri
 onay.py        sorumluluk reddi + kullanım rehberi ekranı
 splash.py      açılış ekranı (dil seçimi → yükleme)
-tema.py        koyu tema paleti, butonlar, anahtarlar, kartlar, ipucu balonu
+tema.py        koyu tema, butonlar, anahtarlar, kartlar, tarih seçici, ipucu balonu
 i18n.py        dört dilin tüm metinleri
-assets/        Atatürk silüeti, imza ve uygulama ikonu (exe'ye gömülür)
+assets/        bayrak, Atatürk silüeti, imza ve uygulama ikonu (exe'ye gömülür)
 screenshots/   README görselleri
 ```
 
@@ -175,7 +192,8 @@ screenshots/   README görselleri
 Hayır. Program yalnızca `author.id` senin hesabına ait olan mesajları siler.
 
 **Sunucu kanalında çalışır mı?**
-Evet, o kanalda mesaj geçmişini görebiliyorsan. Kanal ID'sini elle yapıştırman gerekir.
+Evet. Sohbet kartından **Sunucu**'ya geç; sunucuların ve kanalların listelenir.
+O kanalda mesaj geçmişini görebiliyor olman yeterli.
 
 **Neden her açılışta token istiyor?**
 Diske hiçbir şey yazılmadığı için. Bu bilinçli bir tercih.
@@ -256,3 +274,9 @@ program talks to Discord's API only. Never paste code someone gives you into the
 browser Console.
 
 </details>
+
+
+## Lisans
+
+[MIT](LICENSE) — kullanabilir, değiştirebilir, dağıtabilirsin. Yazılım "olduğu
+gibi" sunulur, hiçbir garanti verilmez.
