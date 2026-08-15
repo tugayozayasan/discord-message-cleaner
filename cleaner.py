@@ -21,8 +21,8 @@ import webbrowser
 from tkinter import messagebox, ttk
 
 from i18n import DILLER, Ceviri
-from tema import (R, YAZI, YAZI_TEK, Anahtar, Buton, Giris, Ilerleme,
-                  Istatistik, Kart, pencere_ikonu)
+from tema import (R, YAZI, YAZI_TEK, Anahtar, Bilgi, Buton, Giris,
+                  Ilerleme, Istatistik, Kart, pencere_ikonu)
 
 API = "https://discord.com/api/v10"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -398,15 +398,21 @@ class Uygulama(tk.Tk):
         ikili = tk.Frame(g, bg=R["kart"])
         ikili.pack(fill="x")
         for sutun, (etiket_adi, ipucu_adi, varsayilan) in enumerate(
-                [("lbl_gecikme", "lbl_gecikme_ipucu", "1.2"),
+                [("lbl_gecikme", "lbl_gecikme_ipucu", "2.4"),
                  ("lbl_limit", "lbl_limit_ipucu", "0")]):
             hucre = tk.Frame(ikili, bg=R["kart"])
             hucre.grid(row=0, column=sutun, sticky="ew", padx=(0, 10) if sutun == 0 else (10, 0))
             ikili.columnconfigure(sutun, weight=1)
             # uzun cevirilerde tasmasin diye metinler sarmalanir
-            etiket = tk.Label(hucre, bg=R["kart"], fg=R["solgun"], font=(YAZI, 9),
-                              wraplength=168, justify="left", anchor="w")
-            etiket.pack(anchor="w", fill="x", pady=(0, 6))
+            baslik_satiri = tk.Frame(hucre, bg=R["kart"])
+            baslik_satiri.pack(anchor="w", fill="x", pady=(0, 6))
+            etiket = tk.Label(baslik_satiri, bg=R["kart"], fg=R["solgun"],
+                              font=(YAZI, 9), wraplength=142, justify="left",
+                              anchor="w")
+            etiket.pack(side="left")
+            if sutun == 0:  # yalnizca bekleme suresinin yaninda aciklama
+                self.bilgi_gecikme = Bilgi(baslik_satiri, zemin=R["kart"])
+                self.bilgi_gecikme.pack(side="left", padx=(6, 0))
             giris = Giris(hucre, genislik=6)
             giris.pack(fill="x")
             giris.set(varsayilan)
@@ -705,6 +711,7 @@ class Uygulama(tk.Tk):
         self.lbl_deneme_ipucu.configure(text=t("hint_dry"))
         self.lbl_gecikme.configure(text=t("opt_delay"))
         self.lbl_gecikme_ipucu.configure(text=t("hint_delay"))
+        self.bilgi_gecikme.metni_ayarla(t("delay_info"))
         self.lbl_limit.configure(text=t("opt_max"))
         self.lbl_limit_ipucu.configure(text=t("hint_max"))
         self.lbl_filtre.configure(text=t("opt_contains"))
@@ -905,4 +912,10 @@ if __name__ == "__main__":
         dil = acilis_ekrani_goster() or "tr"
     except Exception:
         pass  # acilis ekrani sorun cikarirsa uygulama yine de acilsin
+
+    # Sorumluluk reddi kabul edilmeden uygulama acilmaz
+    from onay import onay_al
+    if not onay_al(dil):
+        raise SystemExit(0)
+
     Uygulama(dil).mainloop()

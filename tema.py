@@ -250,6 +250,49 @@ class Giris(tk.Frame):
             self.giris.configure(show=yeni)
 
 
+class Bilgi(tk.Canvas):
+    """Uzerine gelince aciklama balonu gosteren (i) simgesi."""
+
+    def __init__(self, ana, metin="", zemin=None, cap=16):
+        zemin = zemin or R["kart"]
+        super().__init__(ana, width=cap + 2, height=cap + 2, bg=zemin,
+                         highlightthickness=0, bd=0, cursor="hand2")
+        self.metin = metin
+        self._balon = None
+        self.create_oval(1, 1, cap, cap, fill=R["cizgi"], outline="")
+        self.create_text((cap + 1) / 2, (cap + 1) / 2, text="i", fill=R["metin"],
+                         font=(YAZI, 9, "bold"))
+        self.bind("<Enter>", self._goster)
+        self.bind("<Leave>", self._gizle)
+
+    def metni_ayarla(self, metin):
+        self.metin = metin
+
+    def _goster(self, _=None):
+        if self._balon or not self.metin:
+            return
+        self._balon = tk.Toplevel(self)
+        self._balon.wm_overrideredirect(True)
+        self._balon.configure(bg=R["cizgi"])
+        cerceve = tk.Frame(self._balon, bg=R["kart_ic"])
+        cerceve.pack(padx=1, pady=1)
+        tk.Label(cerceve, text=self.metin, bg=R["kart_ic"], fg=R["metin"],
+                 font=(YAZI, 8), wraplength=260, justify="left",
+                 padx=10, pady=8).pack()
+        self._balon.update_idletasks()
+        x = self.winfo_rootx() + self.winfo_width() + 8
+        y = self.winfo_rooty() - self._balon.winfo_height() // 2 + 8
+        # ekranin sagindan tasiyorsa sola al
+        if x + self._balon.winfo_width() > self.winfo_screenwidth():
+            x = self.winfo_rootx() - self._balon.winfo_width() - 8
+        self._balon.wm_geometry(f"+{max(x, 0)}+{max(y, 0)}")
+
+    def _gizle(self, _=None):
+        if self._balon:
+            self._balon.destroy()
+            self._balon = None
+
+
 class Kart(tk.Frame):
     """Baslikli, kenarlikli icerik kutusu."""
 
