@@ -1,8 +1,8 @@
 ═══════════════════════════════════════════════════════════════
-  KONU BAŞLIĞI  (kopyala)
+  KONU BAŞLIĞI  (kopyala — 89 karakter, 100 sınırına uygun)
 ═══════════════════════════════════════════════════════════════
 
-Discord Toplu Mesaj Silme Programı — Kendi Mesajlarını Otomatik Sil (Ücretsiz)
+[PAYLAŞIM] Discord Toplu Mesaj Silme Programı — Kendi Mesajlarını Otomatik Sil (Ücretsiz)
 
 
 ═══════════════════════════════════════════════════════════════

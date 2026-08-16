@@ -18,9 +18,14 @@ yazıyor; başlık bu kalıplarla başlamalı.
 
 ### Önerilen (en çok aranan kalıp)
 
+Forumların çoğunda başlık sınırı **100 karakter**. Aşağıdakiler bu sınıra
+uygun, `[PAYLAŞIM]` etiketi dahil ölçüldü.
+
 ```
-Discord Toplu Mesaj Silme Programı — Kendi Mesajlarını Otomatik Sil (Ücretsiz)
+[PAYLAŞIM] Discord Toplu Mesaj Silme Programı — Kendi Mesajlarını Otomatik Sil (Ücretsiz)
 ```
+
+<sub>89 karakter · etiketsiz kullanacaksan `[PAYLAŞIM] ` kısmını sil, 78 olur.</sub>
 
 ### Alternatifler
 
