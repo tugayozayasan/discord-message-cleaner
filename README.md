@@ -17,7 +17,9 @@ English · Türkçe · Español · Deutsch
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D4)
 [![License](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-### ⬇️ [**Download the latest release**](../../releases/latest)
+### ⬇️ [**Download DiscordMesajTemizleyici.exe**](https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe)
+
+<sub>Ready to run — no installation, no Python. Also available on the [Releases](../../releases/latest) page.</sub>
 
 </div>
 
@@ -98,13 +100,13 @@ of the text.
 
 ## Install
 
-### Prebuilt release — recommended
+### Ready-to-run executable — recommended
 
-1. Go to the [**Releases**](../../releases/latest) page.
-2. Download `DiscordMesajTemizleyici-vX.Y.Z-windows.zip`.
-3. Extract it and double-click `DiscordMesajTemizleyici.exe`.
+Download [**`dist/DiscordMesajTemizleyici.exe`**](https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe) and double-click it.
+That is the whole process: no installation, no Python, a single file.
 
-No installation, no Python, a single file.
+The same build is also attached to every entry on the
+[Releases](../../releases/latest) page, together with the license and docs.
 
 > **If Windows SmartScreen warns you:** that is expected, because the file is not
 > signed with a code-signing certificate. **More info → Run anyway**. If you would
@@ -184,6 +186,7 @@ seconds and tries again.
 ## Project layout
 
 ```
+dist/          ready-to-run DiscordMesajTemizleyici.exe
 cleaner.py     main app, Discord API, date/test/donate/token windows
 onay.py        disclaimer + usage guide screen
 splash.py      startup screen (language selection → loading)

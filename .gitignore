@@ -1,7 +1,9 @@
-# PyInstaller ciktilari
+# PyInstaller ara ciktilari
 build/
-dist/
 *.spec
+
+# Hazir uygulama (dist/) bilerek depoya dahil edilir:
+# kullanicilar Releases'e gitmeden dogrudan indirip calistirabilsin diye.
 
 # Python
 __pycache__/

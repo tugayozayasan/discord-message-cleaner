@@ -17,7 +17,9 @@ Türkçe · English · Español · Deutsch
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D4)
 [![Lisans](https://img.shields.io/badge/lisans-MIT-yellow)](LICENSE)
 
-### ⬇️ [**Son sürümü indir**](../../releases/latest)
+### ⬇️ [**DiscordMesajTemizleyici.exe indir**](https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe)
+
+<sub>Çalışmaya hazır — kurulum yok, Python yok. [Releases](../../releases/latest) sayfasında da bulabilirsin.</sub>
 
 </div>
 
@@ -96,13 +98,13 @@ Metnin sonuna kadar okunmadan onay kutusu ve **Onaylıyorum** butonu açılmaz.
 
 ## Kurulum
 
-### Hazır sürüm — önerilen
+### Çalışmaya hazır exe — önerilen
 
-1. [**Releases**](../../releases/latest) sayfasına git.
-2. `DiscordMesajTemizleyici-vX.Y.Z-windows.zip` dosyasını indir.
-3. Zip'ten çıkar, `DiscordMesajTemizleyici.exe` dosyasına çift tıkla.
+[**`dist/DiscordMesajTemizleyici.exe`**](https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe) dosyasını indir ve çift tıkla.
+İşlem bu kadar: kurulum yok, Python yok, tek dosya.
 
-Kurulum gerekmez, Python gerekmez, tek dosyadır.
+Aynı derleme [Releases](../../releases/latest) sayfasındaki her kayda da
+lisans ve belgelerle birlikte ekleniyor.
 
 > **Windows SmartScreen uyarısı verirse:** dosya kod imzalama sertifikasıyla
 > imzalanmadığı için normaldir. **Daha fazla bilgi → Yine de çalıştır**.
@@ -179,6 +181,7 @@ tekrar denenir.
 ## Dosya düzeni
 
 ```
+dist/          çalışmaya hazır DiscordMesajTemizleyici.exe
 cleaner.py     ana uygulama, Discord API, tarih/test/bağış/token pencereleri
 onay.py        sorumluluk reddi + kullanım rehberi ekranı
 splash.py      açılış ekranı (dil seçimi → yükleme)
