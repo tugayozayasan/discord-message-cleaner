@@ -165,6 +165,22 @@ python -m PyInstaller --onefile --windowed --name DiscordMesajTemizleyici --icon
 - Exe kod imzalama sertifikasıyla **imzalı değildir**; SmartScreen uyarısı bu
   yüzdendir. Güvenmiyorsan kaynaktan kendin derle.
 
+### Virüs taraması
+
+[**VirusTotal raporu**](https://www.virustotal.com/gui/file/05a3bb6c04c7e6ed1a8bcf785881aa0aa5105103eb0d1bbe3c283adc09111e05/details) — 67 motordan 2'si dosyayı işaretliyor.
+
+İkisi de sezgisel tespit, gerçek bir zararlı yazılım bulmuş değiller: Bkav Pro
+ve SentinelOne'ın statik yapay zekası — ikincisi zaten adını *"Suspicious
+Archive"* (şüpheli arşiv) koymuş. Sebebi PyInstaller: Python yorumlayıcısını ve
+tüm dosyaları sıkıştırıp tek bir exe'nin içine gömüyor, program çalışınca
+bunları geçici klasöre açıyor. Bu kendini açan yapı zararlı yazılımlarda da sık
+görüldüğü için bazı sezgisel taramalar takılıyor. PyInstaller ile derlenen
+hemen her programda olur.
+
+Kalan 65 motor — Kaspersky, ESET, BitDefender, Microsoft, Avast, Malwarebytes
+dahil — temiz diyor. Buna inanmak zorunda da değilsin: kaynak burada, beş dosya,
+bağımlılık yok. Oku ve kendin derle.
+
 ## Nasıl çalışıyor?
 
 ```

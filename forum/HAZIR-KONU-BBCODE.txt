@@ -1,0 +1,217 @@
+═══════════════════════════════════════════════════════════════
+  KONU BAŞLIĞI  (kopyala)
+═══════════════════════════════════════════════════════════════
+
+Discord Toplu Mesaj Silme Programı — Kendi Mesajlarını Otomatik Sil (Ücretsiz)
+
+
+═══════════════════════════════════════════════════════════════
+  KONU İÇERİĞİ  (tamamını kopyala, foruma yapıştır)
+═══════════════════════════════════════════════════════════════
+
+[CENTER]
+[IMG]https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/01-kapak.png[/IMG]
+
+[SIZE=6][B]Discord Mesaj Temizleyici[/B][/SIZE]
+
+[SIZE=4]Seçtiğin sohbette [B]sadece kendi[/B] attığın mesajları siler.[/SIZE]
+
+[COLOR=#8b93a1]Ücretsiz · Açık kaynak · Kurulum yok · 4 dil · Windows[/COLOR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Bu program ne işe yarıyor?[/B][/SIZE]
+
+Merhaba arkadaşlar.
+
+Discord'da eski bir sohbeti temizlemek istediğinizde şöyle bir sorunla
+karşılaşıyorsunuz: [B]toplu silme diye bir şey yok.[/B] Mesajların üzerine
+tek tek geleceksiniz, üç noktaya basacaksınız, sil diyeceksiniz, onaylayacaksınız.
+Bir mesaj için dört tıklama.
+
+Yüz mesaj varsa dört yüz tıklama demek. Bin mesaj varsa akşamınız gitti demek.
+
+Ben de kendi hesabımdaki eski sohbetleri temizlemek isteyince bu işi yapan
+küçük bir program yazdım. Sonra düşündüm ki aynı dertten muzdarip başkaları
+da vardır — o yüzden düzenleyip paylaşıyorum.
+
+Program şunu yapıyor: seçtiğiniz sohbete giriyor, mesajları geriye doğru
+tarıyor, [B]içlerinden sadece sizin gönderdiklerinizi[/B] buluyor ve
+tek tek siliyor. Siz sadece başlat deyip bekliyorsunuz.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B][COLOR=#e30a17]⚠ ÖNCE BUNU OKUYUN[/COLOR][/B][/SIZE]
+
+[SIZE=4][B][COLOR=#e30a17]TÜM SORUMLULUK SİZE AİTTİR.
+DISCORD SİZİ BANLAYABİLİR.[/COLOR][/B][/SIZE]
+
+Discord'un Hizmet Şartları, kullanıcı hesaplarının API üzerinden
+otomatize edilmesini [B]açıkça yasaklıyor.[/B] Bu programı kullanmanız,
+kendi mesajlarınızı siliyor olsanız bile hesabınızın uyarılmasına,
+kısıtlanmasına veya kalıcı olarak kapatılmasına yol açabilir.
+
+Ayrıca silme işlemi [B]geri alınamaz.[/B] Silinen mesaj bir daha gelmez,
+kurtarma diye bir şey yok.
+
+Kullanımdan doğabilecek her türlü veri kaybı, hesap kaybı ve zarardan
+kullanıcı sorumludur. Yazılım "olduğu gibi" sunulur, hiçbir garanti verilmez.
+
+Bu riski kabul etmiyorsanız programı kullanmayın. Ben de bu yüzden programın
+içine, ilk açılışta bu uyarıyı tam metin gösteren ve [B]sonuna kadar
+okumadan onaylatmayan[/B] bir ekran koydum.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Peki güvenli mi? Ne gibi önlemler var?[/B][/SIZE]
+
+Bu tür programların en büyük derdi, insanın yanlışlıkla istemediği bir şeyi
+silmesi. Onun için birkaç fren koydum:
+
+[B]Deneme modu varsayılan olarak açık geliyor.[/B]
+İlk çalıştırdığınızda hiçbir şey silinmez. Program sadece "şunları silecektim"
+diye listeler. Siz bakarsınız, doğruysa deneme modunu kapatıp gerçekten
+başlatırsınız. Yanlış kanal seçtiyseniz zaten fark edersiniz.
+
+[B]Sadece sizin mesajlarınıza dokunuyor.[/B]
+Karşı tarafın mesajları hiç hedeflenmiyor. Silinemeyen sistem mesajlarını da
+atlıyor, boşuna uğraşmıyor.
+
+[B]Silmeler arasında 2.4 saniye bekliyor.[/B]
+Hızlı silmek Discord'un bot tespitine takılmanın en kolay yolu. Bu yüzden
+varsayılan bekleme 2.4 saniye. Aşağı çekmek isterseniz program sizi uyarıyor.
+Sabırlı olun derim — hesabınız buna değer.
+
+[B]Hız sınırına takılırsa kendi kendine bekliyor.[/B]
+Discord "yavaşla" dediğinde program hata verip kapanmıyor; ne kadar
+beklemesi gerekiyorsa bekleyip kaldığı yerden devam ediyor.
+
+[B]Gerçek silme öncesi son bir onay soruyor.[/B]
+"Bu kanaldaki kendi mesajların kalıcı olarak silinecek, devam edilsin mi?"
+
+[B]İstediğiniz an durdurabiliyorsunuz.[/B]
+Durdur butonu işlemi temiz keser, yarım kalmış bir şey olmaz.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Token'ım nereye gidiyor?[/B][/SIZE]
+
+En çok merak edilen kısım bu, o yüzden net yazıyorum:
+
+[B]Token diske yazılmıyor.[/B] Sadece programın belleğinde duruyor ve programı
+kapattığınız anda siliniyor. Bu yüzden her açılışta yeniden yapıştırmanız
+gerekiyor — kolaylık olsun diye kaydetmeyi bilerek eklemedim.
+
+[B]Program Discord'un kendi sunucusundan başka hiçbir yere bağlanmıyor.[/B]
+Hiçbir veri hiçbir yere gönderilmiyor. İsterseniz güvenlik duvarından
+izleyebilirsiniz.
+
+[B]Kodun tamamı açık.[/B] Toplam beş dosya, harici kütüphane bile kullanmıyor.
+Python bilen biri on dakikada okur, ne yaptığını görür. Güvenmiyorsanız
+kaynaktan kendiniz derleyebilirsiniz.
+
+[B]Bir de şunu söyleyeyim:[/B] token'ınız hesabınızın tam anahtarıdır.
+Kimseyle paylaşmayın, ekran görüntüsü atmayın. Ve [B]tarayıcı konsoluna
+kimsenin verdiği kodu yapıştırmayın[/B] — Discord'un oradaki o büyük kırmızı
+uyarısı tam olarak bunun içindir.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Programın içi nasıl görünüyor?[/B][/SIZE]
+
+Aşağıdaki görselde ana ekranın hangi bölümü ne işe yarıyor, numaralarla
+işaretledim:
+
+[IMG]https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/02-anlatimli-ekran.png[/IMG]
+
+Solda ayarlar, sağda canlı sayaçlar ve kayıt penceresi var. Kayıt penceresi
+renk kodlu: yeşil silinenler, sarı atlananlar, kırmızı hata alanlar.
+Ne olup bittiğini anlık görüyorsunuz.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Nasıl kullanılıyor?[/B][/SIZE]
+
+[IMG]https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/03-adimlar.png[/IMG]
+
+Kısaca anlatayım:
+
+[B]1.[/B] Programı açınca önce dil soruyor. Türkçe, İngilizce, İspanyolca
+veya Almanca seçebiliyorsunuz.
+
+[B]2.[/B] Ardından sorumluluk metni geliyor. Sonuna kadar okumadan onay
+kutusu açılmıyor — bilerek böyle yaptım.
+
+[B]3.[/B] Token'ınızı yapıştırıp Bağlan diyorsunuz. Token almayı bilmiyorsanız
+programın içinde [B]"? Token nasıl alınır?"[/B] diye bir buton var,
+tarayıcıdan nasıl alınacağını adım adım anlatıyor.
+
+[B]4.[/B] Sohbeti seçiyorsunuz. Özel mesajlarınız otomatik listeleniyor.
+Sunucu kanalı istiyorsanız Sunucu sekmesine geçin — sunucularınız ve
+kanallarınız da otomatik geliyor, kanal ID'si aramanıza gerek yok.
+
+[B]5.[/B] İsterseniz tarih aralığı verebilirsiniz. "Şu tarihten öncekileri sil"
+gibi. İsterseniz metin filtresi koyabilirsiniz, sadece belirli bir kelime
+geçen mesajlar silinir.
+
+[B]6.[/B] [B]Test Et[/B] butonuna basın. Hiçbir şey silmeden token'ınızı,
+izinlerinizi, seçtiğiniz kanalı ve bekleme sürenizi kontrol ediyor.
+
+[B]7.[/B] Deneme modunda bir çalıştırın, listeyi görün. Doğruysa deneme modunu
+kapatıp gerçekten başlatın.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Virüs taraması[/B][/SIZE]
+
+Dosyayı VirusTotal'a attım, sonucu da paylaşıyorum:
+
+[B][URL=https://www.virustotal.com/gui/file/05a3bb6c04c7e6ed1a8bcf785881aa0aa5105103eb0d1bbe3c283adc09111e05/details]VirusTotal raporu — 67 motordan 2'si işaretledi[/URL][/B]
+
+Şimdi "2 tanesi işaretlemiş ya" demeden önce şunu açıklayayım, çünkü önemli:
+
+İşaretleyen iki motor [B]Bkav Pro[/B] ve [B]SentinelOne'ın statik yapay zekası.[/B]
+Verdikleri isimler de zaten belli ediyor: "Suspicious Archive", yani
+[I]şüpheli arşiv[/I]. Belirli bir zararlı yazılım tespit etmiş değiller,
+[B]dosyanın yapısından şüphelenmişler.[/B]
+
+Sebebi şu: bu program Python ile yazıldı ve PyInstaller denen araçla tek bir
+exe haline getirildi. PyInstaller, Python yorumlayıcısını ve tüm dosyaları
+sıkıştırıp exe'nin içine gömüyor; program çalışınca bunları geçici klasöre
+açıp çalıştırıyor. Bu davranış — [I]sıkıştırılmış içerik + kendini açan yapı[/I] —
+zararlı yazılımların da sık kullandığı bir kalıp olduğu için bazı motorların
+sezgisel taraması buna takılıyor.
+
+[B]Python ile yazılmış hemen hemen her exe'de bu olur.[/B] PyInstaller'ın
+kendi belgelerinde bile bu durum yazıyor. Kalan 65 motor — Kaspersky, ESET,
+BitDefender, Microsoft, Avast, Malwarebytes dahil — temiz diyor.
+
+[B]Bana güvenmek zorunda değilsiniz:[/B] kaynak kodun tamamı GitHub'da.
+Beş dosya, harici kütüphane yok. Okuyun, beğenmezseniz kendiniz derleyin —
+derleme komutu da README'de yazıyor. Zaten en doğrusu bu.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]İndirme[/B][/SIZE]
+
+[SIZE=4][B][URL=https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe]➜ DiscordMesajTemizleyici.exe (doğrudan indir)[/URL][/B][/SIZE]
+
+[B]Kaynak kod ve detaylar:[/B]
+[URL=https://github.com/tugayozayasan/discord-message-cleaner]github.com/tugayozayasan/discord-message-cleaner[/URL]
+
+İndirin, çift tıklayın, çalışır. Kurulum yok, Python yok, tek dosya.
+
+[B]Windows SmartScreen uyarı verirse:[/B] dosya kod imzalama sertifikasıyla
+imzalanmadığı için normaldir — o sertifika yıllık birkaç yüz dolar, ücretsiz
+bir program için almadım. [I]Daha fazla bilgi → Yine de çalıştır[/I] deyip
+geçebilirsiniz. Güvenmiyorsanız kaynak kod ortada, kendiniz derleyin.
+
+[COLOR=#8b93a1]Sistem: Windows  ·  Lisans: MIT  ·  Sürüm: v1.25[/COLOR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Sorusu, hata bildirimi veya önerisi olan konuya yazsın, elimden geldiğince
+yardımcı olurum. İşinize yararsa GitHub'da bir yıldız bırakırsanız sevinirim.
+
+Kolay gelsin.
+[/CENTER]

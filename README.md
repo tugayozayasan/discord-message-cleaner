@@ -170,6 +170,22 @@ python -m PyInstaller --onefile --windowed --name DiscordMesajTemizleyici --icon
 - The executable is **not code-signed**, which is why SmartScreen warns about it.
   If you would rather not trust it, build it from source.
 
+### Virus scan
+
+[**VirusTotal report**](https://www.virustotal.com/gui/file/05a3bb6c04c7e6ed1a8bcf785881aa0aa5105103eb0d1bbe3c283adc09111e05/details) — 2 of 67 engines flag the file.
+
+Both are heuristic hits, not identifications of actual malware: Bkav Pro and
+SentinelOne's static AI, the latter reporting it literally as *"Suspicious
+Archive"*. The cause is PyInstaller: it bundles the Python interpreter and all
+resources compressed inside a single executable, which unpacks itself to a temp
+folder at runtime. That self-extracting pattern is also common in malware, so
+some heuristic scanners flag it. Practically every PyInstaller build gets this.
+
+The remaining 65 engines — Kaspersky, ESET, BitDefender, Microsoft, Avast,
+Malwarebytes among them — report it clean. You do not have to take my word for
+any of this: the source is right here, five files, no dependencies. Read it and
+build it yourself.
+
 ## How it works
 
 ```
