@@ -162,36 +162,6 @@ kapatıp gerçekten başlatın.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-[SIZE=5][B]Virüs taraması[/B][/SIZE]
-
-Dosyayı VirusTotal'a attım, sonucu da paylaşıyorum:
-
-[B][URL=https://www.virustotal.com/gui/file/05a3bb6c04c7e6ed1a8bcf785881aa0aa5105103eb0d1bbe3c283adc09111e05/details]VirusTotal raporu — 67 motordan 2'si işaretledi[/URL][/B]
-
-Şimdi "2 tanesi işaretlemiş ya" demeden önce şunu açıklayayım, çünkü önemli:
-
-İşaretleyen iki motor [B]Bkav Pro[/B] ve [B]SentinelOne'ın statik yapay zekası.[/B]
-Verdikleri isimler de zaten belli ediyor: "Suspicious Archive", yani
-[I]şüpheli arşiv[/I]. Belirli bir zararlı yazılım tespit etmiş değiller,
-[B]dosyanın yapısından şüphelenmişler.[/B]
-
-Sebebi şu: bu program Python ile yazıldı ve PyInstaller denen araçla tek bir
-exe haline getirildi. PyInstaller, Python yorumlayıcısını ve tüm dosyaları
-sıkıştırıp exe'nin içine gömüyor; program çalışınca bunları geçici klasöre
-açıp çalıştırıyor. Bu davranış — [I]sıkıştırılmış içerik + kendini açan yapı[/I] —
-zararlı yazılımların da sık kullandığı bir kalıp olduğu için bazı motorların
-sezgisel taraması buna takılıyor.
-
-[B]Python ile yazılmış hemen hemen her exe'de bu olur.[/B] PyInstaller'ın
-kendi belgelerinde bile bu durum yazıyor. Kalan 65 motor — Kaspersky, ESET,
-BitDefender, Microsoft, Avast, Malwarebytes dahil — temiz diyor.
-
-[B]Bana güvenmek zorunda değilsiniz:[/B] kaynak kodun tamamı GitHub'da.
-Beş dosya, harici kütüphane yok. Okuyun, beğenmezseniz kendiniz derleyin —
-derleme komutu da README'de yazıyor. Zaten en doğrusu bu.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 [SIZE=5][B]İndirme[/B][/SIZE]
 
 [SIZE=4][B][URL=https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe]➜ DiscordMesajTemizleyici.exe (doğrudan indir)[/URL][/B][/SIZE]
