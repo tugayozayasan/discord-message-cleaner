@@ -1,0 +1,299 @@
+═══════════════════════════════════════════════════════════════
+  TITLE OPTIONS  (pick one — all under 100 characters)
+═══════════════════════════════════════════════════════════════
+
+For classic forums:
+Discord Bulk Message Deleter — Delete Only Your Own Messages (Free, Open Source)          [79]
+
+For Reddit / Hacker News (first person works better there):
+I built a free tool that bulk deletes your own Discord messages (open source, Windows)    [86]
+
+Keyword-first variant:
+Discord Message Cleaner — Bulk Delete Your Own Messages, Free and Open Source             [76]
+
+Question format (good for search traffic):
+How to bulk delete your own Discord messages — free open source tool for Windows          [79]
+
+
+═══════════════════════════════════════════════════════════════
+  VERSION A — BBCode  (classic forums: XDA, vBulletin, phpBB)
+  Copy everything between [CENTER] and [/CENTER]
+═══════════════════════════════════════════════════════════════
+
+[CENTER]
+[IMG]https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/01-kapak.png[/IMG]
+
+[SIZE=6][B]Discord Message Cleaner[/B][/SIZE]
+
+[SIZE=4]Deletes [B]only your own[/B] messages in a conversation you choose.[/SIZE]
+
+[COLOR=#8b93a1]Free · Open source · No installation · 4 languages · Windows[/COLOR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]What problem does this solve?[/B][/SIZE]
+
+Hi everyone.
+
+If you have ever tried to clean up an old Discord conversation, you know the
+problem: [B]there is no bulk delete.[/B] You hover over a message, click the
+three dots, click delete, then confirm. Four clicks per message.
+
+A hundred messages means four hundred clicks. A thousand messages means your
+evening is gone.
+
+I wanted to clean up some old chats on my own account, so I wrote a small
+program to do it. Then it occurred to me that plenty of other people have the
+same problem, so I cleaned it up and I am sharing it.
+
+Here is what it does: it opens the conversation you picked, walks backwards
+through the history, finds [B]only the messages you sent yourself[/B], and
+deletes them one by one. You press start and wait.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B][COLOR=#e30a17]⚠ READ THIS FIRST[/COLOR][/B][/SIZE]
+
+[SIZE=4][B][COLOR=#e30a17]ALL RESPONSIBILITY IS YOURS.
+DISCORD MAY BAN YOU.[/COLOR][/B][/SIZE]
+
+Discord's Terms of Service [B]explicitly prohibit[/B] automating user accounts
+through the API. Using this program may get your account warned, restricted or
+permanently disabled — even though it only ever deletes messages you sent
+yourself.
+
+Deletion also [B]cannot be undone.[/B] A deleted message is gone. There is no
+recovery.
+
+Any data loss, account loss or damage arising from use is entirely yours. The
+software is provided "as is", with no warranty of any kind.
+
+If you are not willing to accept that risk, do not use this. That is also why
+the program shows this disclaimer in full on first launch and [B]will not let
+you accept it without scrolling to the end.[/B]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]What stops you from wrecking your own chat history?[/B][/SIZE]
+
+The real danger with a tool like this is deleting something you did not mean to.
+So I put in a few brakes:
+
+[B]Dry run is on by default.[/B]
+The first time you run it, nothing is deleted. The program just lists what it
+[I]would[/I] have deleted. You look at the list, and if it is right, you turn
+dry run off and run it for real. If you picked the wrong channel, you will
+notice before any damage is done.
+
+[B]It only touches your own messages.[/B]
+The other person's messages are never targeted. Undeletable system messages are
+skipped instead of retried pointlessly.
+
+[B]It waits 2.4 seconds between deletions.[/B]
+Deleting fast is the easiest way to trip Discord's bot detection, so the default
+delay is 2.4 seconds. If you try to lower it, the program warns you. My advice:
+be patient — your account is worth more than the wait.
+
+[B]It handles rate limits by itself.[/B]
+When Discord says slow down, the program does not crash. It waits exactly as
+long as it was told to and picks up where it left off.
+
+[B]It asks once more before real deletion.[/B]
+"Your own messages in this channel will be permanently deleted. Continue?"
+
+[B]You can stop it at any moment.[/B]
+The Stop button cuts the run cleanly — nothing is left half-done.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Where does my token go?[/B][/SIZE]
+
+This is what people ask most, so let me be direct:
+
+[B]The token is never written to disk.[/B] It lives in the program's memory and
+is erased the moment you close it. That is why you have to paste it again on
+every launch — I deliberately did not add a "remember me" option.
+
+[B]The program connects to Discord's API and nowhere else.[/B] No data is sent
+anywhere. Watch it with a firewall if you want to verify that.
+
+[B]The source is fully open.[/B] Five files, not a single external dependency.
+Anyone who knows Python can read the whole thing in ten minutes and see exactly
+what it does. If you do not trust the binary, build it yourself.
+
+[B]One more thing:[/B] your token is full access to your account. Never share it,
+never post a screenshot of it, and [B]never paste code someone gives you into
+your browser's Console[/B] — that big red warning Discord puts there exists for
+exactly this reason.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]What does it look like?[/B][/SIZE]
+
+I marked up the main window so you can see what each part does:
+
+[IMG]https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/02-anlatimli-ekran.png[/IMG]
+
+Settings on the left, live counters and the log on the right. The log is colour
+coded: green for deleted, amber for skipped, red for errors. You can see exactly
+what is happening as it happens.
+
+[COLOR=#8b93a1](The labels in the screenshot are Turkish — the app itself is
+available in English, Turkish, Spanish and German.)[/COLOR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]How do you use it?[/B][/SIZE]
+
+[IMG]https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/03-adimlar.png[/IMG]
+
+Short version:
+
+[B]1.[/B] The program asks for your language first — English, Turkish, Spanish
+or German.
+
+[B]2.[/B] Then the disclaimer. The checkbox stays locked until you scroll to the
+end of it. That is on purpose.
+
+[B]3.[/B] Paste your token and hit Connect. If you do not know how to get a
+token, there is a [B]"? How to get a token"[/B] button inside the app that walks
+you through it step by step.
+
+[B]4.[/B] Pick a conversation. Your direct messages are listed automatically.
+For a server channel, switch to the Server tab — your servers and their text
+channels load automatically, so you never need to hunt for a channel ID.
+
+[B]5.[/B] Optionally set a date range ("everything before this date") or a text
+filter (only messages containing a given word).
+
+[B]6.[/B] Hit [B]Run test[/B]. It checks your token, your permissions, the
+selected channel and your delay setting without deleting anything.
+
+[B]7.[/B] Do a dry run, look at the list, and if it is right, turn dry run off
+and run it for real.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[SIZE=5][B]Download[/B][/SIZE]
+
+[SIZE=4][B][URL=https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe]➜ DiscordMesajTemizleyici.exe (direct download)[/URL][/B][/SIZE]
+
+[B]Source code and details:[/B]
+[URL=https://github.com/tugayozayasan/discord-message-cleaner]github.com/tugayozayasan/discord-message-cleaner[/URL]
+
+Download it, double-click it, done. No installer, no Python, a single file.
+
+[B]If Windows SmartScreen warns you:[/B] that is expected. The file is not signed
+with a code-signing certificate — those cost a few hundred dollars a year and I
+did not buy one for a free program. Click [I]More info → Run anyway[/I]. If you
+would rather not trust a binary from a stranger, the source is right there;
+build it yourself.
+
+[COLOR=#8b93a1]Platform: Windows  ·  License: MIT  ·  Version: v1.25[/COLOR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Questions, bug reports and suggestions are welcome — post them here or open an
+issue on GitHub. If you find it useful, a star on the repo would be appreciated.
+
+Cheers.
+[/CENTER]
+
+
+═══════════════════════════════════════════════════════════════
+  VERSION B — Markdown  (Reddit, Hacker News, GitHub Discussions)
+  Reddit does not support centering, so this one is plain.
+  Keep it shorter on Reddit — long posts get skipped.
+═══════════════════════════════════════════════════════════════
+
+## Discord Message Cleaner — deletes only your own messages
+
+If you have ever tried to clean up an old Discord conversation, you know there
+is no bulk delete. You hover, click the three dots, click delete, confirm — four
+clicks per message. A hundred messages is four hundred clicks.
+
+I wrote a small program to do it for me and cleaned it up to share.
+
+**Repo:** https://github.com/tugayozayasan/discord-message-cleaner
+
+---
+
+### ⚠️ Read this first
+
+**Discord's Terms of Service explicitly prohibit automating user accounts.**
+Using this may get your account warned, restricted or permanently disabled, even
+though it only deletes messages you sent yourself. Deletion cannot be undone.
+Any data or account loss is entirely your own responsibility. The software is
+provided "as is", with no warranty.
+
+The app shows this disclaimer in full on first launch and will not let you accept
+it without scrolling to the end.
+
+---
+
+### What it does
+
+- **Dry run is on by default** — the first run deletes nothing, it just shows you
+  what *would* be deleted
+- **Only your own messages** — the other person's messages are never targeted
+- **2.4 second default delay** — deleting fast is how you trip bot detection; the
+  app warns you if you lower it
+- **Handles rate limits** — waits out HTTP 429 and resumes instead of failing
+- **Servers and channels load automatically** — no hunting for channel IDs
+- **Date range and text filter** — "everything before this date", or only messages
+  containing a given word
+- **Run test button** — checks token, permissions and channel without deleting
+- **Four languages** — English, Turkish, Spanish, German
+- **Stop at any time**
+
+### Privacy
+
+The token is **never written to disk**. It lives in memory and is erased when you
+close the app — which is why you paste it again each launch. The program talks to
+Discord's API and nowhere else.
+
+The source is five files with **zero external dependencies** (standard library
+only). You can read the whole thing in ten minutes. If you do not trust the
+prebuilt binary, build it yourself — the command is in the README.
+
+### Screenshots
+
+Main window (annotated):
+https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/02-anlatimli-ekran.png
+
+Usage steps:
+https://raw.githubusercontent.com/tugayozayasan/discord-message-cleaner/main/forum/03-adimlar.png
+
+### Download
+
+Direct .exe:
+https://github.com/tugayozayasan/discord-message-cleaner/raw/main/dist/DiscordMesajTemizleyici.exe
+
+No installer, no Python, single file. SmartScreen will warn you because the exe
+is unsigned — a certificate costs a few hundred a year and I did not buy one for
+a free tool. Build from source if you would rather not trust it.
+
+Windows only. MIT licensed. Happy to take questions, bug reports or PRs.
+
+
+═══════════════════════════════════════════════════════════════
+  WHERE TO POST — quick notes
+═══════════════════════════════════════════════════════════════
+
+GOOD:
+  r/opensource, r/SideProject, r/coolgithubprojects, r/Python
+  Hacker News (Show HN), alternativeto.net, XDA Forums
+  GitHub topics + awesome-list pull requests
+
+AVOID:
+  r/discordapp and any Discord-focused community — self-bot tools are banned
+  there and posting will get the thread removed and possibly your account warned.
+
+TIPS:
+  - Use a different title on each site; identical titles compete with each other
+    in search results.
+  - One or two posts a day, not all at once. Bulk posting reads as spam.
+  - On Reddit, use Version B and trim it further — long posts get skipped.
+  - Never remove the ToS warning. It protects you if someone complains later.
+  - Stay around for the first few hours to answer questions. "Is this a virus?"
+    and "will I get banned?" will definitely come up.
